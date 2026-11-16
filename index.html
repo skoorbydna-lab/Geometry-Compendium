@@ -645,6 +645,15 @@ body[data-app="traffic"]{--paper:var(--t-tm);--app:var(--c-tm)}
 .tm-gnum rect{fill:#F08A24;stroke:#fff;stroke-width:1.5}
 .tm-gnum text{font-family:var(--mono);font-size:11.5px;font-weight:700;fill:#fff;text-anchor:middle}
 .btn.arm{background:var(--bad);border-color:var(--bad);color:var(--sheet)}
+
+/* time section (embedded app) */
+.sections{grid-template-columns:repeat(3,1fr)}
+.sections .t{font-size:clamp(20px,2.2vw,28px)}
+@media (max-width:700px){.sections{grid-template-columns:repeat(2,1fr)}}
+body:is([data-section="time"]) .tb-cells{display:none}
+body:is([data-section="time"]) .titleblock{grid-template-columns:1fr}
+body[data-app="time"]{--paper:#F4F1EA;--app:#1F2F57}
+#timeFrame{display:block;width:100%;min-height:600px;border:0;background:transparent;color-scheme:light}
 </style>
 
 <style>html{color-scheme:light}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -667,7 +676,8 @@ body[data-app="traffic"]{--paper:var(--t-tm);--app:var(--c-tm)}
     <button role="tab" id="secStats" aria-selected="false"><span class="sico" aria-hidden="true">▥</span><span class="stx"><span class="n">Section 2</span><span class="t">Statistics</span><span class="m">Probability and statistics · 3 activities</span></span></button>
     <button role="tab" id="secNum" aria-selected="false"><span class="sico" aria-hidden="true">×</span><span class="stx"><span class="n">Section 3</span><span class="t">Number</span><span class="m">Times tables, ratio, negatives, Countdown · 4 activities</span></span></button>
     <button role="tab" id="secAlg" aria-selected="false"><span class="sico" aria-hidden="true">𝑥</span><span class="stx"><span class="n">Section 4</span><span class="t">Algebra</span><span class="m">Algebra tiles and lessons · 2 activities</span></span></button>
-    <button role="tab" id="secPuz" aria-selected="false"><span class="sico" aria-hidden="true">⌖</span><span class="stx"><span class="n">Section 5</span><span class="t">Puzzles</span><span class="m">Traffic maze · 8 levels</span></span></button>
+    <button role="tab" id="secTime" aria-selected="false"><span class="sico" aria-hidden="true">◷</span><span class="stx"><span class="n">Section 5</span><span class="t">Time</span><span class="m">Clocks, durations, timetables · 13 activities</span></span></button>
+    <button role="tab" id="secPuz" aria-selected="false"><span class="sico" aria-hidden="true">⌖</span><span class="stx"><span class="n">Section 6</span><span class="t">Puzzles</span><span class="m">Traffic maze · 8 levels</span></span></button>
   </nav>
 
   <div id="secGeoWrap" class="secwrap">
@@ -790,6 +800,10 @@ body[data-app="traffic"]{--paper:var(--t-tm);--app:var(--c-tm)}
     </nav>
     <div id="appTiles" class="app"></div>
     <div id="appTileLessons" class="app" hidden></div>
+  </div>
+
+  <div id="secTimeWrap" class="secwrap" hidden>
+    <iframe id="timeFrame" title="Time and timetables interactives"></iframe>
   </div>
 
   <div id="secPuzWrap" class="secwrap" hidden>
@@ -3871,6 +3885,533 @@ const redraw=()=>{window.peRedraw&&window.peRedraw();for(const k in ctl)ctl[k].r
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);
 new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 })();
+</script>
+<script type="text/html" id="timeSrc"><!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time &amp; Timetables Compendium</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1c2333; --muted:#5b6475; --bg:#f4f1ea; --card:#ffffff; --line:#e3ddd0;
+  --navy:#1f2f57; --accent:#e4572e; --accent-soft:#fde7df; --blue:#2c6bb3; --blue-soft:#e3eefb;
+  --good:#2f9e44; --good-soft:#e3f6e6; --warn:#e08a00; --warn-soft:#fff2d9; --bad:#d6336c; --bad-soft:#fde4ec;
+  --bronze:#b26b2e; --silver:#7b8794; --gold:#c99a06;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Lexend,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+button{font:inherit;cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.5}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+
+/* header */
+header{background:var(--navy);color:#fff;padding:14px clamp(14px,3vw,32px);display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:46px;height:46px;flex:none}
+.brand h1{font-size:clamp(18px,2.4vw,24px);margin:0;font-weight:700;letter-spacing:-.01em}
+.brand p{margin:0;color:#b9c4e0;font-size:14px}
+.hdr-right{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.stat{background:rgba(255,255,255,.1);border-radius:10px;padding:6px 14px;text-align:center;min-width:92px}
+.stat span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#b9c4e0}
+.stat b{font-size:19px}
+.fmt{display:flex;background:rgba(255,255,255,.1);border-radius:999px;padding:4px}
+.fmt button{border:0;background:transparent;color:#d6def2;padding:7px 14px;border-radius:999px;font-weight:600;font-size:14px}
+.fmt button.on{background:#fff;color:var(--navy)}
+.fmt-lab{font-size:12px;color:#b9c4e0;margin-right:4px}
+
+/* section nav */
+.wrap{max-width:1240px;margin:0 auto;padding:18px clamp(12px,3vw,32px) 40px}
+#sections{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:12px}
+.sec{background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:12px 14px;text-align:left;display:flex;gap:12px;align-items:center;transition:.15s}
+.sec:hover{border-color:#c8bfae}
+.sec.on{border-color:var(--navy);box-shadow:0 3px 0 var(--navy)}
+.sec .ic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:22px;background:var(--blue-soft);color:var(--blue);flex:none;font-weight:700}
+.sec.on .ic{background:var(--navy);color:#fff}
+.sec b{display:block;font-size:16px}
+.sec small{color:var(--muted);font-size:12.5px;display:block}
+#acts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.act{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:7px 15px;font-size:14.5px;font-weight:500}
+.act.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.act .tick{color:var(--good);font-weight:700;margin-left:4px}
+.act.on .tick{color:#fff}
+
+/* main */
+main{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
+@media (max-width:880px){main{grid-template-columns:1fr} aside{order:2}}
+aside,.stage{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+aside h3{margin:0 0 6px;font-size:17px}
+aside ul{padding-left:18px;margin:6px 0 14px}
+aside li{margin:6px 0;font-size:14.5px}
+.legend{border-top:1px dashed var(--line);padding-top:10px;font-size:13.5px;color:var(--muted)}
+.legend div{display:flex;align-items:center;gap:8px;margin:4px 0}
+.sw{width:14px;height:14px;border-radius:50%;display:inline-block;flex:none}
+.qhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.qhead h2{margin:0;font-size:20px}
+.lvl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:3px 10px;border-radius:999px;color:#fff;margin-left:8px;vertical-align:middle}
+.lvl.l1{background:var(--bronze)}.lvl.l2{background:var(--silver)}.lvl.l3{background:var(--gold)}
+#dots{display:flex;gap:6px;flex-wrap:wrap}
+.dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);background:#fff;font-size:11px;font-weight:600;color:var(--muted);padding:0}
+.dot.cur{border-color:var(--navy);color:var(--navy)}
+.dot.g{background:var(--good);border-color:var(--good);color:#fff}
+.dot.a{background:var(--warn);border-color:var(--warn);color:#fff}
+.dot.r{background:var(--bad);border-color:var(--bad);color:#fff}
+.dot.cur.g,.dot.cur.a,.dot.cur.r{outline:3px solid var(--navy);outline-offset:1px}
+.btn{border:2px solid var(--navy);background:#fff;color:var(--navy);padding:9px 16px;border-radius:10px;font-weight:600;font-size:15px}
+.btn.pri{background:var(--navy);color:#fff}
+.btn.acc{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.ghost{border-color:var(--line)}
+.prompt{font-size:clamp(17px,2vw,21px);margin:10px 0 12px}
+.prompt .big{font-size:1.35em;font-family:"JetBrains Mono",monospace;color:var(--accent);white-space:nowrap}
+.sub{color:var(--muted);margin:-6px 0 12px;font-size:14.5px}
+.vis{display:flex;justify-content:center;flex-wrap:wrap;gap:18px;margin:8px 0 14px;overflow-x:auto}
+.ans{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin:12px 0}
+.ans label{font-weight:600;color:var(--muted);width:100%;text-align:center;font-size:14px}
+.ans input{font:600 24px "JetBrains Mono",monospace;padding:10px 14px;border:2px solid #c9c2b4;border-radius:10px;width:220px;text-align:center;color:var(--ink);background:#fffdf8}
+.ans input.sm{width:90px}
+.ans input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px var(--blue-soft)}
+.ans .u{font-size:18px;font-weight:600}
+.chip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font-weight:600}
+.chip:hover:not(:disabled){border-color:var(--blue)}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:12px 0}
+.choice{border:2px solid var(--line);background:#fff;border-radius:12px;padding:14px;font-size:17px;font-weight:500;text-align:center}
+.choice:hover:not(:disabled){border-color:var(--blue);background:var(--blue-soft)}
+.choice.sel-bad{border-color:var(--bad);background:var(--bad-soft)}
+.choice.sel-good{border-color:var(--good);background:var(--good-soft)}
+#feedback{min-height:28px;text-align:center;font-weight:600;margin:6px 0}
+#feedback.good{color:var(--good)}#feedback.bad{color:var(--bad)}#feedback.info{color:var(--blue)}
+.answer{background:var(--blue-soft);border-radius:12px;padding:12px 16px;margin:8px 0;font-size:16px}
+.answer b{font-family:"JetBrains Mono",monospace;font-size:1.15em}
+.answer .work{margin-top:6px;color:var(--muted);font-size:14.5px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;border-top:1px solid var(--line);padding-top:14px;margin-top:10px}
+.controls .mid{display:flex;gap:8px;flex-wrap:wrap}
+
+/* clock */
+svg.clock .rim{fill:var(--navy)}
+svg.clock .face{fill:#fffaf0}
+svg.clock .tk{stroke:#9aa3b5;stroke-width:1}
+svg.clock .tk5{stroke:var(--ink);stroke-width:2.5}
+svg.clock .num{font:600 17px Lexend,sans-serif;text-anchor:middle;fill:var(--ink)}
+svg.clock .hh{stroke:var(--ink);stroke-width:7;stroke-linecap:round}
+svg.clock .mh{stroke:var(--accent);stroke-width:4.5;stroke-linecap:round}
+svg.clock .pin{fill:var(--ink)}
+svg.clock.interactive{touch-action:none;cursor:grab}
+.setwrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+.nudges{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+
+/* timetable */
+table.tt{border-collapse:collapse;font-size:15px;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 0 0 2px var(--navy)}
+table.tt caption{caption-side:top;font-weight:700;padding:0 0 6px;text-align:left;color:var(--navy)}
+table.tt th,table.tt td{padding:6px 10px;border-bottom:1px solid #e8e3d8}
+table.tt th{text-align:left;background:#f7f4ee;font-weight:600;white-space:nowrap}
+table.tt td{font-family:"JetBrains Mono",monospace;text-align:center;white-space:nowrap}
+table.tt thead th{background:var(--navy);color:#fff;text-align:center}
+table.tt thead th:first-child{text-align:left}
+table.tt tr:last-child th,table.tt tr:last-child td{border-bottom:0}
+table.tt td:nth-child(even){background:#fbf9f4}
+.bus-cap{color:var(--accent)!important}
+
+/* game */
+.game{text-align:center}
+.game .timer{font:700 54px "JetBrains Mono",monospace;color:var(--navy)}
+.game .timer.low{color:var(--bad)}
+.game .score{font-size:20px;font-weight:600}
+.flash-g{animation:fg .4s}.flash-r{animation:fr .4s}
+@keyframes fg{from{background:var(--good-soft)}to{background:#fff}}
+@keyframes fr{from{background:var(--bad-soft)}to{background:#fff}}
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:24px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#fff"/><circle cx="24" cy="24" r="19" fill="#fffaf0"/><line x1="24" y1="24" x2="24" y2="12" stroke="#1c2333" stroke-width="3.5" stroke-linecap="round"/><line x1="24" y1="24" x2="33" y2="29" stroke="#e4572e" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="24" r="2.5" fill="#1c2333"/></svg>
+    <div><h1>Time &amp; Timetables Compendium</h1><p id="subtitle">Clocks, 12- and 24-hour time, durations and timetables</p></div>
+  </div>
+  <div class="hdr-right">
+    <div class="stat"><span id="ptsL">Points</span><b id="pts">0 / 30</b></div>
+    <div class="stat"><span id="solvedL">Solved</span><b id="solved">0 / 10</b></div>
+    <div class="stat"><span>Total</span><b id="total">0</b></div>
+    <div><div class="fmt-lab">Answer &amp; display format</div>
+      <div class="fmt" role="group" aria-label="Clock format"><button data-fmt="12">12-hour</button><button data-fmt="24">24-hour</button></div></div>
+  </div>
+</header>
+<div class="wrap">
+  <nav id="sections" aria-label="Sections"></nav>
+  <div id="acts"></div>
+  <main>
+    <aside id="rules"></aside>
+    <section class="stage" id="stage">
+      <div class="qhead">
+        <h2 id="qnum"></h2>
+        <div id="dots"></div>
+        <button class="btn ghost" id="newQ">New questions</button>
+      </div>
+      <div id="qbody"></div>
+      <div id="feedback"></div>
+      <div id="answerBox"></div>
+      <div class="controls" id="controls">
+        <button class="btn" id="prev">← Previous</button>
+        <div class="mid"><button class="btn ghost" id="restart">Start again</button><button class="btn" id="show">Show answer</button><button class="btn acc" id="check">Check</button></div>
+        <button class="btn pri" id="next">Next →</button>
+      </div>
+    </section>
+  </main>
+  <footer>Questions are randomly generated: press <b>New questions</b> for a fresh set. Questions 1–3 are <b style="color:var(--bronze)">Bronze</b>, 4–7 <b style="color:var(--silver)">Silver</b> and 8–10 <b style="color:var(--gold)">Gold</b>.</footer>
+</div>
+
+<script>
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pad=n=>String(n).padStart(2,'0');
+const norm=t=>((t%1440)+1440)%1440;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+function f24(t){t=norm(t);return pad(Math.floor(t/60))+':'+pad(t%60)}
+function f12(t){t=norm(t);let h=Math.floor(t/60);const m=t%60,ap=h<12?'am':'pm';h=h%12||12;return h+':'+pad(m)+' '+ap}
+function fT(t,mode){return mode==='12'?f12(t):f24(t)}
+function fTs(t,mode){return mode==='12'?f12(t).replace(' ',''):f24(t)} // compact for tables
+function fDur(d){const h=Math.floor(d/60),m=d%60,p=[];if(h)p.push(h+(h===1?' hour':' hours'));if(m||!h)p.push(m+(m===1?' minute':' minutes'));return p.join(' ')}
+function fDurShort(d){const h=Math.floor(d/60),m=d%60;return h?(m?`${h} h ${m} min`:`${h} h`):`${m} min`}
+const HW=['twelve','one','two','three','four','five','six','seven','eight','nine','ten','eleven'];
+const UN=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+const numW=n=>n<=20?UN[n]:'twenty-'+UN[n-20];
+function words(t){t=norm(t)%720;const h=Math.floor(t/60),m=t%60,H=HW[h],N=HW[(h+1)%12];
+  if(m===0)return H+" o'clock"; if(m===15)return 'quarter past '+H; if(m===30)return 'half past '+H; if(m===45)return 'quarter to '+N;
+  const mins=k=>numW(k)+(k%5===0?'':(k===1?' minute':' minutes'));
+  return m<30?mins(m)+' past '+H:mins(60-m)+' to '+N}
+const lvlOf=i=>i<3?1:i<7?2:3;
+const LVL=['','Bronze','Silver','Gold'];
+const minFor=l=>l===1?pick([0,15,30,45]):l===2?rnd(0,11)*5:rnd(0,59);
+const PER={morning:[6,11],afternoon:[12,17],evening:[18,21],night:[22,23],'early hours':[0,4]};
+const PERT={morning:'in the morning',afternoon:'in the afternoon',evening:'in the evening',night:'at night','early hours':'in the early hours of the morning'};
+const timeIn=(p,l)=>rnd(PER[p][0],PER[p][1])*60+minFor(l);
+const fmtName=m=>m==='12'?'12-hour':'24-hour';
+
+/* ---------- parsing & checking ---------- */
+function parseTime(s){
+  s=(s||'').toLowerCase().replace(/\s+/g,' ').trim(); if(!s)return null;
+  let ap=null; const a=s.match(/\s?([ap])\.?\s?m\.?$/);
+  if(a){ap=a[1]+'m';s=s.slice(0,a.index).trim()}
+  let h,m,four=false,r;
+  if(r=s.match(/^(\d{1,2})\s*[:.h]\s*(\d{2})$/)){h=+r[1];m=+r[2];four=r[1].length===2}
+  else if(r=s.match(/^(\d{3,4})$/)){const v=r[1].padStart(4,'0');h=+v.slice(0,2);m=+v.slice(2);four=r[1].length===4}
+  else if(r=s.match(/^(\d{1,2})$/)){if(!ap)return null;h=+r[1];m=0}
+  else return null;
+  if(m>59)return{err:'Minutes only go up to 59.'};
+  return{h,m,ap,four};
+}
+function checkTime(val,target,mode){
+  const p=parseTime(val);
+  if(!p)return{noCount:true,msg:`I can't read that. Write it like ${mode==='12'?'3:45 pm':'15:45'}.`};
+  if(p.err)return{noCount:true,msg:p.err};
+  if(mode==='24'){
+    if(p.ap)return{noCount:true,msg:"24-hour times don't use am or pm — write it like 15:45."};
+    if(p.h>23)return{noCount:true,msg:'24-hour clock hours go from 00 to 23.'};
+    const ok=p.h*60+p.m===norm(target);
+    return{ok,tip:ok&&!p.four?`Remember the 24-hour clock uses four digits: ${f24(target)}.`:''};
+  }
+  if(!p.ap)return{noCount:true,msg:'Remember to add am or pm.'};
+  if(p.h<1||p.h>12)return{noCount:true,msg:'12-hour clock hours go from 1 to 12.'};
+  return{ok:(p.h%12)*60+p.m+(p.ap==='pm'?720:0)===norm(target)};
+}
+
+/* ---------- clock ---------- */
+function clockSVG(t,size=230,interactive=false){
+  t=norm(t)%720;const m=t%60;let tk='',nm='';
+  for(let i=0;i<60;i++){const a=i*Math.PI/30,L=i%5===0,r1=L?83:88;tk+=`<line x1="${(100+r1*Math.sin(a)).toFixed(2)}" y1="${(100-r1*Math.cos(a)).toFixed(2)}" x2="${(100+93*Math.sin(a)).toFixed(2)}" y2="${(100-93*Math.cos(a)).toFixed(2)}" class="${L?'tk5':'tk'}"/>`}
+  for(let i=1;i<=12;i++){const a=i*Math.PI/6;nm+=`<text x="${(100+70*Math.sin(a)).toFixed(2)}" y="${(100-70*Math.cos(a)+6).toFixed(2)}" class="num">${i}</text>`}
+  return `<svg viewBox="0 0 200 200" width="${size}" height="${size}" class="clock${interactive?' interactive':''}" role="img" aria-label="analogue clock"><circle cx="100" cy="100" r="98" class="rim"/><circle cx="100" cy="100" r="93" class="face"/>${tk}${nm}<line class="hh" x1="100" y1="100" x2="100" y2="54" transform="rotate(${t*0.5} 100 100)"/><line class="mh" x1="100" y1="100" x2="100" y2="22" transform="rotate(${m*6} 100 100)"/><circle cx="100" cy="100" r="5.5" class="pin"/></svg>`;
+}
+
+/* ---------- timetables ---------- */
+const BUS_STOPS=['Bus Station','Market Square','High Street','Library','Park Road','Hospital','Leisure Centre','Retail Park','Church Lane','School Gates','Riverside','Town Hall','Fire Station','Mill Lane','Green Park','Castle Hill','Museum','Sports Ground'];
+const STATIONS=['Ashford Junction','Brookfield','Castleton','Dunmore','Elmwood','Fairhaven','Glenbrook','Hartley','Kingsmead','Lowmoor','Northgate','Oakham Vale','Westcliffe','Seabrook','Thornbury'];
+const ORD=['first','second','third','fourth','fifth','sixth'];
+function makeBus(lvl,endStop,startAt){
+  const n=rnd(5,6);const stops=shuffle(BUS_STOPS).slice(0,endStop?n-1:n);if(endStop)stops.push(endStop);
+  const gaps=stops.slice(1).map(()=>rnd(3,11));
+  const iv=lvl===1?pick([30,60]):pick([15,20,30]);const nS=lvl===1?5:6;
+  let dep=startAt??(rnd(6,lvl===3?18:15)*60+rnd(0,11)*5);const services=[];
+  for(let s=0;s<nS;s++){
+    let t=dep;const times=[t];
+    gaps.forEach(g=>{t+=g+(lvl>1&&s%2===1&&Math.random()<.35?rnd(1,2):0);times.push(t)});
+    services.push({times});dep+=iv+(lvl===3?pick([0,5,10]):0);
+  }
+  return{kind:'bus',route:rnd(3,98),stops,services};
+}
+function makeTrain(lvl,first,startAt){
+  const n=rnd(5,6);let stops=shuffle(STATIONS.filter(s=>s!==first)).slice(0,first?n-1:n);if(first)stops.unshift(first);
+  const gaps=stops.slice(1).map(()=>rnd(6,16));
+  const late=lvl===3&&startAt==null&&Math.random()<.4;
+  const iv=late?pick([40,60]):pick([20,30,40]);
+  let dep=startAt??((late?rnd(21,22):rnd(6,17))*60+rnd(0,11)*5);
+  const ke=lvl>=2?rnd(1,3):-1;const skip=new Set();
+  if(ke>=0){const mids=shuffle([...Array(n-2).keys()].map(i=>i+1));mids.slice(0,lvl===3?2:1).forEach(i=>skip.add(i))}
+  const services=[];
+  for(let s=0;s<5;s++){
+    let t=dep;const times=[t];
+    gaps.forEach((g,i)=>{const idx=i+1;const sk=s===ke&&skip.has(idx);t+=g-(s===ke?2:0)+(s!==ke&&lvl===3&&s%2===0?1:0);times.push(sk?null:t)});
+    services.push({times,express:s===ke});dep+=iv;
+  }
+  return{kind:'train',stops,services,ke,skip:[...skip]};
+}
+function ttHTML(tt,mode,title){
+  const head=tt.services.map((s,i)=>`<th>${tt.kind==='bus'?'Bus':'Train'} ${i+1}</th>`).join('');
+  const rows=tt.stops.map((st,i)=>`<tr><th>${st}</th>${tt.services.map(s=>`<td>${s.times[i]==null?'—':fTs(s.times[i],mode)}</td>`).join('')}</tr>`).join('');
+  const t=title||(tt.kind==='bus'?`Route ${tt.route} bus: ${tt.stops[0]} → ${tt.stops.at(-1)}`:`Train: ${tt.stops[0]} → ${tt.stops.at(-1)}`);
+  return `<table class="tt"><caption class="${tt.kind==='bus'?'bus-cap':''}">${t}</caption><thead><tr><th>${tt.kind==='bus'?'Stop':'Station'}</th>${head}</tr></thead><tbody>${rows}</tbody></table>`;
+}
+function countOn(a,b,m){
+  if(Math.floor(a/60)===Math.floor(b/60)||b-a<60&&a%60===0)return `${fT(a,m)} → ${fT(b,m)} is ${fDurShort(b-a)}.`;
+  const p=[];let t=a;
+  if(t%60){const n=60-t%60;p.push(`${fT(t,m)} → ${fT(t+n,m)} = ${n} min`);t+=n}
+  const hrs=Math.floor((b-t)/60);if(hrs){p.push(`${fT(t,m)} → ${fT(t+hrs*60,m)} = ${hrs} h`);t+=hrs*60}
+  if(b>t)p.push(`${fT(t,m)} → ${fT(b,m)} = ${b-t} min`);
+  return 'Count on: '+p.join(';  ')+`.  Total ${fDurShort(b-a)}.`;
+}
+
+/* ---------- activities ---------- */
+const CTX_FWD=['A film starts at {T} and lasts {D}. What time does it finish?','A cake goes into the oven at {T}. It needs {D}. What time should it come out?','A coach leaves at {T}. The journey takes {D}. What time does it arrive?','A swimming gala starts at {T} and lasts {D}. What time does it end?','A football match kicks off at {T}. With half-time it lasts {D}. What time does it finish?'];
+const CTX_BACK=['A train arrives at {T}. The journey took {D}. What time did it leave?','Dinner must be ready at {T}. It takes {D} to cook. What is the latest time to start cooking?','A plane lands at {T} after a flight of {D}. What time did it take off?'];
+const LIFE={morning:['School starts','The bakery opens','Breakfast club begins','The first bus leaves'],afternoon:['The match kicks off','The museum closes','Afternoon lessons end','The cinema matinee starts'],evening:['The film starts','Swimming club begins','Dinner is served','The concert starts'],night:['The fireworks start','The last bus leaves','The night ferry sails'],'early hours':['The overnight train arrives','The flight lands','The milk lorry leaves']};
+
+const ACTS={
+read:{name:'Read the clock',rules:['The short hand is the <b>hour hand</b>; the long hand is the <b>minute hand</b>.','For the minute hand each number is worth 5 minutes: 1 → 5, 2 → 10 … 11 → 55.','The hour hand creeps between numbers. If it is just past the 3, the time is 3-something.','12-hour answers need <b>am</b> (midnight → noon) or <b>pm</b> (noon → midnight).','24-hour answers: afternoon and evening hours add 12, e.g. 3:20 pm → 15:20.'],
+ gen(l){const p=pick(l===3?['morning','afternoon','evening','night','early hours']:['morning','afternoon','evening']);const t=timeIn(p,l);
+  return{type:'time',target:t,render:m=>`<p class="prompt">This clock shows a time <b>${PERT[p]}</b>. Write the time as a <b>${fmtName(m)}</b> time.</p><div class="vis">${clockSVG(t)}</div>`}}},
+set:{name:'Set the clock',rules:['Set the long <b>minute hand</b> first: count round in fives.','The hour hand moves with the minute hand. At half past it sits halfway between two numbers.','Grab near the centre to move the hour hand by itself.','Use the buttons for small changes: ±1 min, ±5 min, ±1 hour.','For 24-hour times, take 12 off afternoon hours first: 16:40 → 4:40.'],
+ gen(l){let t;do{t=rnd(0,11)*60+minFor(l)}while(t===0);
+  const show=l===1?cap(words(t)):l===2?f12(t+(Math.random()<.5?720:0)):f24(t+(Math.random()<.75?720:0));
+  return{type:'clock',target:t,render:()=>`<p class="prompt">Set the clock to show <span class="big">${show}</span></p><p class="sub">Drag the hands, or use the buttons. Then press <b>Check</b>.</p>`}}},
+words:{name:'Time in words',rules:['Use <b>past</b> for the first half hour after an o\'clock and <b>to</b> for the half hour before the next one.','quarter = 15 minutes; half = 30 minutes.','"Twenty to four" means 40 minutes past three, so 3:40.','Fives don\'t need the word minutes ("ten past six"); other numbers do ("seven minutes past six").'],
+ gen(l){if(l<3){const t=rnd(0,11)*60+(l===1?pick([0,15,30,45]):pick([5,10,20,25,35,40,50,55]));const w=words(t),h=Math.floor(t/60),m=t%60;
+   const set=new Set([w]);[h*60+(60-m)%60,(h+1)*60+m,(h+11)*60+m,(h+1)*60+(60-m)%60,h*60+(m+30)%60,(h+11)*60+(60-m)%60,h*60+(m+5)%60].forEach(c=>{if(set.size<4)set.add(words(norm(c)%720))});
+   return{type:'choice',options:shuffle([...set]).map(cap),correct:cap(w),render:()=>`<p class="prompt">Which words describe the time on this clock?</p><div class="vis">${clockSVG(t)}</div>`}}
+  const p=pick(['morning','afternoon','evening']);const t=timeIn(p,pick([2,3]));
+  return{type:'time',target:t,render:m=>`<p class="prompt">Write <b>“${cap(words(t))} ${PERT[p]}”</b> as a <b>${fmtName(m)}</b> time.</p>`}}},
+to24:{name:'12-hour → 24-hour',fmt:'24',rules:['<b>am</b> times keep the same hour but always use four digits: 9:05 am → 09:05.','<b>pm</b> times: add 12 to the hour: 4:30 pm → 16:30.','12 noon to 12:59 pm stay as 12: 12:25 pm → 12:25.','The midnight hour becomes 00: 12:20 am → 00:20.','24-hour times never use am or pm.'],
+ gen(l){const t=l===1?rnd(13,23)*60+pick([0,30]):l===2?pick([rnd(1,11),rnd(13,23),rnd(13,23)])*60+rnd(0,11)*5:pick([0,12,0,12,rnd(13,23),rnd(1,9)])*60+rnd(0,59);
+  return{type:'time',fmt:'24',target:t,render:()=>`<p class="prompt">Write <span class="big">${f12(t)}</span> as a 24-hour time.</p>`}}},
+to12:{name:'24-hour → 12-hour',fmt:'12',rules:['Hours <b>01–11</b> are am. Drop the leading zero: 07:15 → 7:15 am.','Hour <b>12</b> is pm: 12:40 → 12:40 pm.','Hours <b>13–23</b>: take away 12 and use pm: 18:05 → 6:05 pm.','Hour <b>00</b> is the midnight hour: 00:35 → 12:35 am.'],
+ gen(l){const t=l===1?rnd(13,23)*60+pick([0,30]):l===2?pick([rnd(1,11),rnd(13,23),rnd(13,23)])*60+rnd(0,11)*5:pick([0,12,0,12,rnd(13,23),rnd(1,9)])*60+rnd(0,59);
+  return{type:'time',fmt:'12',target:t,render:()=>`<p class="prompt">Write <span class="big">${f24(t)}</span> as a 12-hour time.</p>`}}},
+life:{name:'Times in real life',rules:['Look for the clue: morning, afternoon, evening, night?','Turn the words into digits first, then into the format asked for.','Noon is 12:00 (12:00 pm). Midnight is 00:00 (12:00 am).','"Twenty to nine" is 8:40, not 9:20!'],
+ gen(l){const pers=l===1?['morning','afternoon','evening']:l===2?['morning','afternoon','evening','night']:['afternoon','evening','night','early hours'];const p=pick(pers);let t=timeIn(p,l===1?1:2);
+  if(l===3&&Math.random()<.2){t=pick([0,720]);}
+  const what=pick(LIFE[p]);const special=t===0?'midnight':t===720?'noon':null;
+  if(Math.random()<.6||special){const fmt=pick(['12','24']);const phrase=special?`at ${special}`:`at ${words(t)} ${PERT[p]}`;
+    return{type:'time',fmt,target:t,render:()=>`<p class="prompt">${what} <b>${phrase}</b>. Write this as a <b>${fmtName(fmt)}</b> time.</p>`}}
+  const from=pick(['12','24']),to=from==='12'?'24':'12';
+  return{type:'time',fmt:to,target:t,render:()=>`<p class="prompt">${what} at <span class="big">${fT(t,from)}</span>. What is this as a <b>${fmtName(to)}</b> time?</p>`}}},
+howlong:{name:'How long?',rules:['Count on along a time line: first to the next o\'clock, then whole hours, then the extra minutes.','Don\'t subtract times like ordinary numbers — an hour has 60 minutes, not 100.','Answer in hours and minutes. Put 0 hours if it is less than an hour.','Going past midnight? Count on to 00:00 and keep going.'],
+ gen(l){let a,d;
+  if(l===1){if(Math.random()<.5){a=rnd(7,16)*60;d=rnd(1,4)*60}else{a=rnd(7,18)*60+pick([0,15]);d=pick([15,30,45])}}
+  else if(l===2){a=rnd(7,18)*60+rnd(0,11)*5;d=rnd(7,40)*5}
+  else{a=(Math.random()<.5?rnd(20,23):rnd(7,17))*60+rnd(0,59);d=rnd(45,320)}
+  const b=a+d;const c=pick(['A film','A school trip','A train journey','A concert','A sponsored walk','A car journey']);
+  return{type:'dur',target:d,render:m=>`<p class="prompt">${c} starts at <span class="big">${fT(a,m)}</span> and ends at <span class="big">${fT(b,m)}</span>${norm(b)<norm(a)?' (the next day)':''}. How long does it last?</p>`,work:m=>countOn(a,b,m)}}},
+addtime:{name:'What time will it be?',rules:['Add the hours first, then the minutes.','If the minutes go past 60, swap 60 minutes for 1 hour: 2:50 + 25 min = 3:15.','Working backwards? Take away the hours, then the minutes.','Check if you crossed noon or midnight — am/pm may change.'],
+ gen(l){let a,d,back=false;
+  if(l===1){a=rnd(8,18)*60+pick([0,30]);d=pick([60,120,180,30,90])}
+  else if(l===2){a=rnd(8,19)*60+rnd(0,11)*5;d=rnd(5,40)*5}
+  else{back=Math.random()<.5;a=back?rnd(6,20)*60+rnd(0,59):rnd(20,23)*60+rnd(0,59);d=rnd(50,260)}
+  const s=pick(back?CTX_BACK:CTX_FWD);const target=back?a-d:a+d;
+  return{type:'time',target,render:m=>`<p class="prompt">${s.replace('{T}',`<span class="big">${fT(a,m)}</span>`).replace('{D}',`<b>${fDur(d)}</b>`)}</p>`,work:m=>`${fT(a,m)} ${back?'−':'+'} ${fDurShort(d)} = ${fT(target,m)}`}}},
+units:{name:'Units of time',rules:['1 minute = 60 seconds; 1 hour = 60 minutes; 1 day = 24 hours; 1 week = 7 days.','Hours → minutes: multiply by 60.','Minutes → hours and minutes: how many 60s fit, then the remainder.','Decimal hours: 0.5 h = 30 min, 0.25 h = 15 min, 0.75 h = 45 min, 0.1 h = 6 min.'],
+ gen(l){if(l===1){const k=pick(['hm','ms','dh','wd']);
+   if(k==='hm'){const h=rnd(2,9);return{type:'num',target:h*60,unit:'minutes',render:()=>`<p class="prompt">How many minutes are there in <b>${h} hours</b>?</p>`}}
+   if(k==='ms'){const n=rnd(2,9);return{type:'num',target:n*60,unit:'seconds',render:()=>`<p class="prompt">How many seconds are there in <b>${n} minutes</b>?</p>`}}
+   if(k==='dh'){const n=rnd(2,4);return{type:'num',target:n*24,unit:'hours',render:()=>`<p class="prompt">How many hours are there in <b>${n} days</b>?</p>`}}
+   const n=rnd(2,6);return{type:'num',target:n*7,unit:'days',render:()=>`<p class="prompt">How many days are there in <b>${n} weeks</b>?</p>`}}
+  if(l===2){if(Math.random()<.5){const h=rnd(1,4),m=rnd(1,11)*5;return{type:'num',target:h*60+m,unit:'minutes',render:()=>`<p class="prompt">Write <b>${h} h ${m} min</b> in minutes.</p>`}}
+   const n=rnd(65,290);return{type:'dur',target:n,render:()=>`<p class="prompt">Write <b>${n} minutes</b> in hours and minutes.</p>`}}
+  const k=pick(['dec','todec','sec','frac']);
+  if(k==='dec'){const x=pick([1.5,2.25,0.75,3.5,1.2,2.1,0.4,4.25]);return{type:'num',target:Math.round(x*60),unit:'minutes',render:()=>`<p class="prompt">How many minutes are there in <b>${x} hours</b>?</p>`}}
+  if(k==='todec'){const h=rnd(1,4),m=pick([15,30,45,6,12,24,36]);return{type:'num',target:+(h+m/60).toFixed(2),unit:'hours',render:()=>`<p class="prompt">Write <b>${h} h ${m} min</b> as a decimal number of hours.</p>`}}
+  if(k==='sec'){const m=rnd(2,6),s=rnd(5,55);return{type:'num',target:m*60+s,unit:'seconds',render:()=>`<p class="prompt">A runner takes <b>${m} min ${s} s</b>. How many seconds is that?</p>`}}
+  const f=pick([['a quarter of a day',360],['a third of a day',480],['an eighth of a day',180],['three quarters of an hour',45],['two thirds of an hour',40]]);return{type:'num',target:f[1],unit:'minutes',render:()=>`<p class="prompt">How many minutes are there in <b>${f[0]}</b>?</p>`}}},
+bus:{name:'Bus timetables',rules:['Each <b>column</b> is one bus. Read down it to follow that bus along the route.','Each <b>row</b> is one stop. Read across to see every bus that stops there.','"Latest bus to arrive by…" — find the arrival time first, then read up the column to your stop.','The timetable uses the 12/24-hour setting at the top of the page.'],
+ gen(l){const tt=makeBus(l),S=tt.services,st=tt.stops,n=st.length;let type='time',target,P;
+  const v=pick(l===1?['leave','arrive']:l===2?['dur','next']:['latest','wait']);
+  if(v==='leave'){const k=rnd(0,S.length-1),i=rnd(0,n-2);target=S[k].times[i];P=()=>`What time does the <b>${ORD[k]}</b> bus of the day leave <b>${st[i]}</b>?`}
+  if(v==='arrive'){const k=rnd(0,S.length-1),j=rnd(2,n-1);target=S[k].times[j];P=m=>`The bus leaves <b>${st[0]}</b> at <b>${fT(S[k].times[0],m)}</b>. What time does it get to <b>${st[j]}</b>?`}
+  if(v==='dur'){const k=rnd(0,S.length-1),i=rnd(0,n-3),j=rnd(i+2,n-1);type='dur';target=S[k].times[j]-S[k].times[i];P=m=>`How long does the bus that leaves <b>${st[i]}</b> at <b>${fT(S[k].times[i],m)}</b> take to reach <b>${st[j]}</b>?`}
+  if(v==='next'){const k=rnd(1,S.length-1),i=rnd(0,n-2);const at=rnd(S[k-1].times[i]+1,S[k].times[i]-1);target=S[k].times[i];P=m=>`You get to <b>${st[i]}</b> at <b>${fT(at,m)}</b>. What time is the next bus from there?`}
+  if(v==='latest'){const k=rnd(0,S.length-2),i=rnd(0,n-3),j=rnd(i+2,n-1);const by=rnd(S[k].times[j],S[k+1].times[j]-1);target=S[k].times[i];P=m=>`You need to be at <b>${st[j]}</b> by <b>${fT(by,m)}</b>. What is the latest bus you can catch from <b>${st[i]}</b>?`}
+  if(v==='wait'){const k=rnd(1,S.length-1),i=rnd(0,n-2);const at=S[k-1].times[i]+rnd(1,3);type='dur';target=S[k].times[i]-at;P=m=>`You arrive at <b>${st[i]}</b> at <b>${fT(at,m)}</b>, just after a bus has left. How long must you wait for the next one?`}
+  return{type,target,render:m=>`<p class="prompt">${P(m)}</p><div class="vis">${ttHTML(tt,m)}</div>`}}},
+train:{name:'Train timetables',rules:['Each column is one train.','A dash <b>—</b> means the train does <b>not</b> stop at that station.','Journey time = arrival time − departure time. Count on!','Fast trains skip stations, so they take less time.'],
+ gen(l){const tt=makeTrain(l),S=tt.services,st=tt.stops,n=st.length;let type='time',target,P;
+  const v=pick(l===1?['arrive','leave']:l===2?['nostop','dur']:['fastest','latest']);
+  if(v==='arrive'){const k=rnd(0,4),j=rnd(2,n-1);target=S[k].times[j];P=m=>`What time does the <b>${fT(S[k].times[0],m)}</b> train from <b>${st[0]}</b> arrive at <b>${st[j]}</b>?`}
+  if(v==='leave'){const k=rnd(1,4),i=rnd(1,n-2);target=S[k].times[i];P=()=>`What time does the <b>${ORD[k]}</b> train leave <b>${st[i]}</b>?`}
+  if(v==='nostop'){const x=tt.skip[0];target=S[tt.ke].times[0];P=()=>`One train does not stop at <b>${st[x]}</b>. What time does it leave <b>${st[0]}</b>?`}
+  if(v==='dur'){const k=rnd(0,4);type='dur';target=S[k].times[n-1]-S[k].times[0];P=m=>`How long does the <b>${fT(S[k].times[0],m)}</b> train take to get from <b>${st[0]}</b> to <b>${st[n-1]}</b>?`}
+  if(v==='fastest'){target=S[tt.ke].times[0];P=()=>`Which train has the quickest journey from <b>${st[0]}</b> to <b>${st[n-1]}</b>? Give the time it leaves <b>${st[0]}</b>.`}
+  if(v==='latest'){const j=n-1,k=rnd(0,3);const by=rnd(S[k].times[j],S[k+1].times[j]-1);target=S[k].times[0];P=m=>`You must be in <b>${st[j]}</b> by <b>${fT(by,m)}</b>. What is the latest train you can catch from <b>${st[0]}</b>?`}
+  return{type,target,render:m=>`<p class="prompt">${P(m)}</p><div class="vis">${ttHTML(tt,m)}</div>`}}},
+journey:{name:'Plan a journey',rules:['Follow your bus down its column to find when it reaches <b>Millbridge Station</b>.','Allow at least <b>5 minutes</b> to change from the bus to the train.','Then find the first train that leaves at or after that time.','For "latest" questions, work backwards from when you must arrive.'],
+ gen(l){for(let tries=0;tries<200;tries++){
+   const bus=makeBus(2,'Millbridge Station');const B=bus.services,nb=bus.stops.length-1;
+   const tr=makeTrain(l===3?2:1,'Millbridge',B[0].times[nb]+rnd(-10,10));const T=tr.services,nt=tr.stops.length;
+   const both=m=>`<div class="vis">${ttHTML(bus,m)}${ttHTML(tr,m)}</div>`;
+   const firstTrain=(t,j)=>T.find(s=>s.times[0]>=t&&(j==null||s.times[j]!=null));
+   if(l===1){const k=rnd(0,3),at=rnd(T[k].times[0]-12,T[k].times[0]);if(k>0&&at<=T[k-1].times[0])continue;
+     return{type:'time',target:T[k].times[0],render:m=>`<p class="prompt">Ella arrives at <b>Millbridge</b> railway station at <b>${fT(at,m)}</b>. What time is the first train she can catch?</p><div class="vis">${ttHTML(tr,m)}</div>`}}
+   if(l===2){const k=rnd(0,4),arr=B[k].times[nb],ft=firstTrain(arr+5);if(!ft)continue;
+     return{type:'time',target:ft.times[0],render:m=>`<p class="prompt">Ella catches the <b>${fT(B[k].times[0],m)}</b> bus from <b>${bus.stops[0]}</b> to Millbridge Station. She needs at least 5 minutes to change. What time is the first train she can catch?</p>${both(m)}`,work:m=>`Bus arrives ${fT(arr,m)} → +5 min = ${fT(arr+5,m)} → first train after that leaves ${fT(ft.times[0],m)}.`}}
+   if(Math.random()<.5){const k=rnd(0,4),arr=B[k].times[nb],j=rnd(2,nt-1),ft=firstTrain(arr+5,j);if(!ft)continue;
+     return{type:'time',target:ft.times[j],render:m=>`<p class="prompt">Ella catches the <b>${fT(B[k].times[0],m)}</b> bus from <b>${bus.stops[0]}</b>. She needs 5 minutes to change at Millbridge. What is the earliest time she can arrive in <b>${tr.stops[j]}</b>?</p>${both(m)}`,work:m=>`Bus arrives ${fT(arr,m)}; first train (stopping at ${tr.stops[j]}) leaving at or after ${fT(arr+5,m)} is the ${fT(ft.times[0],m)}, arriving ${fT(ft.times[j],m)}.`}}
+   const j=nt-1,k=rnd(1,4),by=rnd(T[k].times[j],(T[k+1]?T[k+1].times[j]:T[k].times[j]+15)-1);const dep=T[k].times[0];
+   const cands=B.filter(s=>s.times[nb]<=dep-5);if(!cands.length)continue;const lb=cands.at(-1);
+   return{type:'time',target:lb.times[0],render:m=>`<p class="prompt">Ella must be in <b>${tr.stops[j]}</b> by <b>${fT(by,m)}</b>. She needs 5 minutes to change at Millbridge. What is the latest bus she can catch from <b>${bus.stops[0]}</b>?</p>${both(m)}`,work:m=>`Latest train arriving by ${fT(by,m)} leaves Millbridge at ${fT(dep,m)}. The bus must arrive by ${fT(dep-5,m)}: the ${fT(lb.times[0],m)} bus arrives ${fT(lb.times[nb],m)}.`}}
+ }},
+beat:{name:'Beat the clock',game:true,rules:['You have <b>60 seconds</b>.','Pick the time that matches. +1 point for each correct answer.','A wrong answer costs you 3 seconds.','Your best score is saved on this device.']}
+};
+const SECTIONS=[
+ {name:'Clocks',desc:'Reading and setting analogue clocks',ic:'◷',acts:['read','set','words']},
+ {name:'12 & 24 hour',desc:'Converting between the two clocks',ic:'⇄',acts:['to24','to12','life']},
+ {name:'Durations',desc:'Time intervals and units of time',ic:'⧗',acts:['howlong','addtime','units']},
+ {name:'Timetables',desc:'Bus and train timetables',ic:'▦',acts:['bus','train','journey']},
+ {name:'Games',desc:'60-second challenge',ic:'⚑',acts:['beat']}
+];
+
+/* ---------- state ---------- */
+let MODE='24',curSec=0,cur='read';const state={};
+try{MODE=localStorage.getItem('ttc-mode')||'24'}catch(e){}
+function newSet(id){const A=ACTS[id];const qs=[];for(let i=0;i<10;i++){const q=A.gen(lvlOf(i));q.lvl=lvlOf(i);qs.push(q)}
+  state[id]={qs,idx:0,st:qs.map(()=>({tries:0,done:false,pts:0,val:null,fb:null}))}}
+const modeOf=q=>q.fmt||MODE;
+
+/* ---------- rendering ---------- */
+function renderNav(){
+  $('#sections').innerHTML=SECTIONS.map((s,i)=>`<button class="sec${i===curSec?' on':''}" data-sec="${i}"><span class="ic">${s.ic}</span><span><b>${s.name}</b><small>${s.desc} · ${s.acts.length} ${s.acts.length>1?'activities':'game'}</small></span></button>`).join('');
+  $('#acts').innerHTML=SECTIONS[curSec].acts.map(a=>{const S=state[a];const all=S&&S.st.every(x=>x.done);return `<button class="act${a===cur?' on':''}" data-act="${a}">${ACTS[a].name}${all?'<span class="tick">✓</span>':''}</button>`}).join('');
+  document.querySelectorAll('.fmt button').forEach(b=>b.classList.toggle('on',b.dataset.fmt===MODE));
+}
+function renderRules(){const A=ACTS[cur];
+  $('#rules').innerHTML=`<h3>${A.name}</h3><ul>${A.rules.map(r=>`<li>${r}</li>`).join('')}</ul>`+(A.game?'':`<div class="legend"><div><b>Scoring</b></div><div>3 tries per question: 3, 2 then 1 point.</div><div><span class="sw" style="background:var(--good)"></span>Right first time</div><div><span class="sw" style="background:var(--warn)"></span>Right after another try</div><div><span class="sw" style="background:var(--bad)"></span>Answer shown</div></div>`)}
+function totals(){let t=0;for(const k in state)t+=state[k].st.reduce((a,s)=>a+s.pts,0);return t}
+function renderScore(){
+  const g=!!ACTS[cur].game;$('#ptsL').textContent=g?'Score':'Points';$('#solvedL').textContent=g?'Best':'Solved';
+  if(g){$('#pts').textContent=game.score;$('#solved').textContent=game.best;}
+  else{const S=state[cur];$('#pts').textContent=S.st.reduce((a,s)=>a+s.pts,0)+' / 30';$('#solved').textContent=S.st.filter(s=>s.done&&s.pts>0).length+' / 10'}
+  $('#total').textContent=totals()}
+function inputHTML(q,s,m){const dis=s.done?'disabled':'';
+  if(q.type==='time')return `<div class="ans"><label for="ans">Your answer — ${m==='12'?'12-hour time with am or pm':'24-hour time (hh:mm)'}</label><input id="ans" autocomplete="off" spellcheck="false" placeholder="${m==='12'?'e.g. 3:45 pm':'e.g. 15:45'}" value="${esc(s.val||'')}" ${dis}>${m==='12'?`<button class="chip" data-ap="am" ${dis}>am</button><button class="chip" data-ap="pm" ${dis}>pm</button>`:''}</div>`;
+  if(q.type==='dur'){const v=s.val||{};return `<div class="ans"><label>Your answer</label><input id="ansH" class="sm" inputmode="numeric" value="${esc(v.h??'')}" ${dis}><span class="u">h</span><input id="ansM" class="sm" inputmode="numeric" value="${esc(v.m??'')}" ${dis}><span class="u">min</span></div>`}
+  if(q.type==='num')return `<div class="ans"><input id="ans" inputmode="decimal" autocomplete="off" value="${esc(s.val||'')}" ${dis}><span class="u">${q.unit}</span></div>`;
+  if(q.type==='choice')return `<div class="choices">${q.options.map(o=>`<button class="choice${s.done&&o===q.correct?' sel-good':''}${(s.wrong||[]).includes(o)?' sel-bad':''}" data-opt="${esc(o)}" ${dis||(s.wrong||[]).includes(o)?'disabled':''}>${o}</button>`).join('')}</div>`;
+  if(q.type==='clock')return `<div class="setwrap">${clockSVG(s.val??0,260,!s.done)}<div class="nudges">${[-60,-5,-1,1,5,60].map(n=>`<button class="chip" data-n="${n}" ${dis}>${n>0?'+':'−'}${Math.abs(n)===60?'1 hour':Math.abs(n)+' min'}</button>`).join('')}</div></div>`;
+}
+function answerHTML(q,m){let a;
+  if(q.type==='time')a=`<b>${fT(q.target,m)}</b> <span style="color:var(--muted)">(${m==='12'?'24-hour':'12-hour'}: ${fT(q.target,m==='12'?'24':'12')})</span>`;
+  else if(q.type==='dur')a=`<b>${fDur(q.target)}</b>`;
+  else if(q.type==='num')a=`<b>${q.target}</b> ${q.unit}`;
+  else if(q.type==='choice')a=`<b>${q.correct}</b>`;
+  else a=`<b>${f12(q.target).replace(/ [ap]m/,'')}</b> — ${words(q.target)}`;
+  return `<div class="answer">Answer: ${a}${q.work?`<div class="work">${q.work(m)}</div>`:''}</div>`}
+function render(){
+  renderNav();renderRules();
+  if(ACTS[cur].game){renderGame();renderScore();return}
+  $('#controls').style.display='';$('#newQ').style.display='';
+  const S=state[cur],q=S.qs[S.idx],s=S.st[S.idx],m=modeOf(q);
+  $('#qnum').innerHTML=`Question ${S.idx+1} <span class="lvl l${q.lvl}">${LVL[q.lvl]}</span>`;
+  $('#dots').innerHTML=S.st.map((x,i)=>`<button class="dot${i===S.idx?' cur':''}${x.done?(x.pts===3?' g':x.pts>0?' a':' r'):''}" data-dot="${i}" aria-label="Question ${i+1}">${i+1}</button>`).join('');
+  $('#qbody').innerHTML=q.render(m)+inputHTML(q,s,m);
+  const fb=$('#feedback');fb.className=s.fb?s.fb.k:'';fb.textContent=s.fb?s.fb.t:'';
+  $('#answerBox').innerHTML=s.done?answerHTML(q,m):'';
+  $('#prev').disabled=S.idx===0;$('#next').disabled=S.idx===9;$('#check').disabled=s.done||q.type==='choice';$('#show').disabled=s.done;
+  wire(q,s);renderScore();
+  const inp=$('#ans')||$('#ansH');if(inp&&!s.done&&matchMedia('(pointer:fine)').matches)inp.focus();
+}
+function wire(q,s){
+  const a=$('#ans');if(a){a.oninput=()=>s.val=a.value;a.onkeydown=e=>{if(e.key==='Enter')doCheck()}}
+  const h=$('#ansH'),mm=$('#ansM');if(h){const up=()=>s.val={h:h.value,m:mm.value};h.oninput=mm.oninput=up;h.onkeydown=mm.onkeydown=e=>{if(e.key==='Enter')doCheck()}}
+  document.querySelectorAll('[data-ap]').forEach(b=>b.onclick=()=>{const v=(a.value||'').replace(/\s*[ap]\.?\s?m\.?\s*$/i,'').trim();a.value=(v?v+' ':'')+b.dataset.ap;s.val=a.value;a.focus()});
+  document.querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>{s.val=b.dataset.opt;doCheck()});
+  if(q.type==='clock'&&!s.done)attachClock(s);
+}
+function attachClock(s){
+  const svg=document.querySelector('svg.clock.interactive');if(!svg)return;const hh=svg.querySelector('.hh'),mh=svg.querySelector('.mh');
+  let t=s.val??0;const up=()=>{hh.setAttribute('transform',`rotate(${t*0.5} 100 100)`);mh.setAttribute('transform',`rotate(${(t%60)*6} 100 100)`);s.val=t};
+  const ang=e=>{const r=svg.getBoundingClientRect();const x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;let a=Math.atan2(x,-y)*180/Math.PI;if(a<0)a+=360;return{a,d:Math.hypot(x,y)/(r.width/2)}};
+  const diffA=(p,q)=>{const d=Math.abs(p-q)%360;return Math.min(d,360-d)};
+  let drag=null;
+  const move=e=>{if(!drag)return;const{a}=ang(e);
+    if(drag==='m'){const nm=Math.round(a/6)%60;let d=nm-t%60;if(d<-30)d+=60;if(d>30)d-=60;t=(t+d+720)%720}
+    else{const mins=t%60;const h=Math.round(((a-mins*0.5)+360)%360/30)%12;t=h*60+mins}
+    up()};
+  svg.onpointerdown=e=>{const{a,d}=ang(e);const dh=diffA(a,t*0.5),dm=diffA(a,(t%60)*6);drag=(d<0.5&&dh<dm+30)||dh+15<dm?'h':'m';svg.setPointerCapture(e.pointerId);move(e);e.preventDefault()};
+  svg.onpointermove=move;svg.onpointerup=svg.onpointercancel=()=>drag=null;
+  document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{t=(t+ +b.dataset.n+720)%720;up()});
+}
+function doCheck(){
+  const S=state[cur],q=S.qs[S.idx],s=S.st[S.idx],m=modeOf(q);if(s.done)return;let r;
+  if(q.type==='time')r=checkTime(s.val,q.target,m);
+  else if(q.type==='dur'){const v=s.val||{};const H=(v.h??'').toString().trim(),M=(v.m??'').toString().trim();
+    if(!/^\d*$/.test(H)||!/^\d*$/.test(M)||(H===''&&M===''))r={noCount:true,msg:'Type whole numbers of hours and minutes.'};
+    else if(+M>=60)r={noCount:true,msg:'Minutes should be less than 60 — swap 60 minutes for 1 hour.'};
+    else r={ok:(+H||0)*60+(+M||0)===q.target}}
+  else if(q.type==='num'){const v=parseFloat(String(s.val||'').replace(/,/g,''));r=isNaN(v)?{noCount:true,msg:'Type a number.'}:{ok:Math.abs(v-q.target)<1e-6}}
+  else if(q.type==='choice'){r={ok:s.val===q.correct};if(!r.ok)(s.wrong=s.wrong||[]).push(s.val)}
+  else r={ok:(s.val??0)%720===q.target%720};
+  if(r.noCount){s.fb={k:'info',t:r.msg};render();return}
+  s.tries++;
+  if(r.ok){s.pts=4-s.tries;s.done=true;s.fb={k:'good',t:`Correct! +${s.pts} point${s.pts>1?'s':''}. ${r.tip||''}`}}
+  else if(s.tries>=3||(q.type==='choice'&&s.wrong.length>=q.options.length-1)){s.done=true;s.fb={k:'bad',t:'Not this time — here is the answer.'}}
+  else s.fb={k:'bad',t:`Not quite. ${3-s.tries} ${3-s.tries===1?'try':'tries'} left.`};
+  render();
+}
+
+/* ---------- game ---------- */
+const game={running:false,score:0,left:60,q:null,timer:null,best:0};
+try{game.best=+localStorage.getItem('ttc-best')||0}catch(e){}
+function gameQ(){const k=pick(['12to24','24to12','clock']);let t,prompt,fmt;
+  if(k==='clock'){const p=pick(['morning','afternoon','evening']);t=timeIn(p,2);fmt='24';prompt=`<p class="prompt">A time <b>${PERT[p]}</b>. Which 24-hour time is it?</p><div class="vis">${clockSVG(t,180)}</div>`}
+  else{t=pick([rnd(0,23),rnd(13,23)])*60+rnd(0,11)*5;fmt=k==='12to24'?'24':'12';prompt=`<p class="prompt">Which is the same as <span class="big">${fT(t,k==='12to24'?'12':'24')}</span>?</p>`}
+  const set=new Set([norm(t)]);[t+720,t-60,t+60,Math.floor(t/60)*60+(60-t%60)%60,t+600,t-120].forEach(c=>{if(set.size<4)set.add(norm(c))});
+  return{prompt,correct:fT(t,fmt),options:shuffle([...set]).map(x=>fT(x,fmt))}}
+function renderGame(){
+  $('#controls').style.display='none';$('#newQ').style.display='none';$('#dots').innerHTML='';$('#answerBox').innerHTML='';$('#feedback').textContent='';
+  $('#qnum').innerHTML='Beat the clock';
+  if(!game.running){$('#qbody').innerHTML=`<div class="game"><p class="prompt">Match as many times as you can in 60 seconds.</p>${game.last!=null?`<p class="score">You scored <b>${game.last}</b>. Best: <b>${game.best}</b></p>`:''}<button class="btn acc" id="go" style="font-size:20px;padding:14px 30px">${game.last!=null?'Play again':'Start'}</button></div>`;$('#go').onclick=startGame;return}
+  const q=game.q;
+  $('#qbody').innerHTML=`<div class="game" id="gbox"><div class="timer${game.left<=10?' low':''}" id="gtime">${game.left}</div><div class="score">Score: ${game.score}</div>${q.prompt}<div class="choices">${q.options.map(o=>`<button class="choice" data-g="${o}">${o}</button>`).join('')}</div></div>`;
+  document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const ok=b.dataset.g===game.q.correct;if(ok)game.score++;else game.left=Math.max(0,game.left-3);game.q=gameQ();renderGame();renderScore();const g=$('#gbox');if(g)g.classList.add(ok?'flash-g':'flash-r')});
+}
+function startGame(){game.running=true;game.score=0;game.left=60;game.q=gameQ();clearInterval(game.timer);
+  game.timer=setInterval(()=>{game.left--;if(game.left<=0)return endGame();const el=$('#gtime');if(el){el.textContent=game.left;el.classList.toggle('low',game.left<=10)}},1000);renderGame();renderScore()}
+function endGame(){clearInterval(game.timer);game.running=false;game.last=game.score;if(game.score>game.best){game.best=game.score;try{localStorage.setItem('ttc-best',game.best)}catch(e){}}if(cur==='beat'){renderGame();renderScore()}}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const sec=e.target.closest('[data-sec]');if(sec){curSec=+sec.dataset.sec;select(SECTIONS[curSec].acts[0]);return}
+  const act=e.target.closest('[data-act]');if(act){select(act.dataset.act);return}
+  const dot=e.target.closest('[data-dot]');if(dot){state[cur].idx=+dot.dataset.dot;render();return}
+  const f=e.target.closest('[data-fmt]');if(f){MODE=f.dataset.fmt;try{localStorage.setItem('ttc-mode',MODE)}catch(_){}render();return}
+});
+function select(a){if(cur==='beat'&&a!=='beat'&&game.running)endGame();cur=a;if(!ACTS[a].game&&!state[a])newSet(a);location.hash=a;render()}
+$('#check').onclick=doCheck;
+$('#show').onclick=()=>{const S=state[cur],s=S.st[S.idx];s.done=true;s.pts=0;s.fb={k:'info',t:'Answer shown.'};render()};
+$('#prev').onclick=()=>{state[cur].idx--;render()};
+$('#next').onclick=()=>{state[cur].idx++;render()};
+$('#newQ').onclick=()=>{newSet(cur);render()};
+$('#restart').onclick=()=>{const S=state[cur];S.st=S.qs.map(()=>({tries:0,done:false,pts:0,val:null,fb:null}));S.idx=0;render()};
+function fromHash(){const h=location.hash.slice(1);if(ACTS[h]){curSec=SECTIONS.findIndex(s=>s.acts.includes(h));if(h!==cur||!state[h]){cur=h;if(!ACTS[h].game&&!state[h])newSet(h)}render();return true}return false}
+window.addEventListener('hashchange',fromHash);
+if(!fromHash()){newSet('read');render()}
+<\/script>
+</body>
+</html>
 </script>
 <script type="text/html" id="statsSrc"><!DOCTYPE html>
 <html lang="en">
@@ -8009,7 +8550,14 @@ const SECS={
   stats:{btn:'secStats',wrap:'secStatsWrap',title:'Probability and Statistics interactives'},
   num:{btn:'secNum',wrap:'secNumWrap',title:'Number interactives'},
   alg:{btn:'secAlg',wrap:'secAlgWrap',title:'Algebra interactives'},
-  puz:{btn:'secPuz',wrap:'secPuzWrap',title:'Puzzles'}};
+  puz:{btn:'secPuz',wrap:'secPuzWrap',title:'Puzzles'},
+  time:{btn:'secTime',wrap:'secTimeWrap',title:'Time and timetables interactives'}};
+const timeFrame=document.getElementById('timeFrame');let timeLoaded=false;
+function loadTime(){if(timeLoaded)return;timeLoaded=true;
+  const bridge='<script>window.EMBED=true;addEventListener("load",function(){var post=function(){parent.postMessage({timeHeight:Math.ceil(document.documentElement.getBoundingClientRect().height)},"*")};if(window.ResizeObserver)new ResizeObserver(post).observe(document.body);post();setTimeout(post,600)});</'+'script>'+
+    '<style>header .brand{display:none}header{justify-content:flex-end;border-radius:14px}body{background:transparent}.wrap{padding:14px 0 10px}</style>';
+  const src=document.getElementById('timeSrc').textContent.replace(/<\\\/script/g,'</'+'script');
+  timeFrame.srcdoc=src.replace('</head>',bridge+'</head>');}
 const frame=document.getElementById('statsFrame');
 let statsTab='horse',loaded=false;
 function loadStats(){
@@ -8030,6 +8578,7 @@ function showSection(sec){
   else if(sec==='num')showNum(numTab);
   else if(sec==='alg')showAlg(algTab);
   else if(sec==='puz'){document.body.dataset.app='traffic';window.trafficShow&&window.trafficShow();}
+  else if(sec==='time'){document.body.dataset.app='time';loadTime();}
   else{const cur=document.querySelector('#secGeoWrap .apptabs [aria-selected="true"]');if(cur)cur.click();}
 }
 for(const k in SECS)document.getElementById(SECS[k].btn).onclick=()=>showSection(k);
@@ -8052,7 +8601,8 @@ document.getElementById('tabTiles').onclick=()=>{algTab='tiles';showSection('alg
 document.getElementById('tabTraffic').onclick=()=>showSection('puz');
 document.getElementById('tabTileLessons').onclick=()=>{algTab='tilelessons';showSection('alg')};
 addEventListener('message',e=>{
-  const d=e.data;if(!d||e.source!==frame.contentWindow)return;
+  const d=e.data;if(d&&d.timeHeight&&e.source===timeFrame.contentWindow){timeFrame.style.height=Math.max(500,d.timeHeight)+'px';return}
+  if(!d||e.source!==frame.contentWindow)return;
   if(d.statsHeight)frame.style.height=Math.max(500,d.statsHeight)+'px';
   if(d.statsScroll!=null){
     const ftop=frame.getBoundingClientRect().top+scrollY;
@@ -8073,6 +8623,7 @@ else if(h==='countdown'){numTab='cd';showSection('num');}
 else if(h==='algebra'||h==='algebra-tiles')showSection('alg');
 else if(h==='tile-lessons'){algTab='tilelessons';showSection('alg');}
 else if(h==='puzzles'||h==='traffic-maze')showSection('puz');
+else if(h==='time'||h==='timetables')showSection('time');
 else document.body.dataset.section='geo';
 })();
 </script>

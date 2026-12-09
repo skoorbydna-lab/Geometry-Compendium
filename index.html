@@ -109,9 +109,8 @@ details summary{font-family:var(--display);font-weight:600;letter-spacing:.08em;
 
 /* app tabs */
 .apptabs{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;border:2px solid var(--ink);background:var(--ink)}
-.apptabs #tabTopple{grid-column:span 2}
-@media (max-width:900px){.apptabs{grid-template-columns:repeat(3,1fr)}.apptabs #tabTopple{grid-column:span 1}}
-@media (max-width:520px){.apptabs #tabTopple{grid-column:span 2}}
+#secGeoWrap .apptabs{grid-template-columns:repeat(5,1fr)}
+@media (max-width:900px){.apptabs{grid-template-columns:repeat(3,1fr)}#secGeoWrap .apptabs{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:520px){.apptabs{grid-template-columns:repeat(2,1fr)}}
 .apptabs button{border:0;background:var(--sheet);padding:10px 8px;font-family:var(--display);font-weight:700;font-size:15px;line-height:1.15;text-align:center;letter-spacing:.03em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:6px;min-width:0}
 .apptabs button{background:var(--tt);box-shadow:inset 0 -4px 0 var(--tc)}
@@ -565,8 +564,8 @@ button.cd-tile:disabled{opacity:.35;cursor:default}
 .sections .t{font-size:clamp(20px,2vw,26px)}
 @media (max-width:1100px){.sections{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:700px){.sections{grid-template-columns:repeat(2,1fr)}}
-body:is([data-section="puz"]) .tb-cells{display:none}
-body:is([data-section="puz"]) .titleblock{grid-template-columns:1fr}
+body:is([data-section="puz"]):not([data-app="topple"]) .tb-cells{display:none}
+body:is([data-section="puz"]):not([data-app="topple"]) .titleblock{grid-template-columns:1fr}
 #tabTraffic{--tc:var(--c-tm);--tt:var(--t-tm)}
 body[data-app="traffic"]{--paper:var(--t-tm);--app:var(--c-tm)}
 .tm-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -653,6 +652,13 @@ body[data-app="traffic"]{--paper:var(--t-tm);--app:var(--c-tm)}
 body:is([data-section="time"]) .tb-cells{display:none}
 body:is([data-section="time"]) .titleblock{grid-template-columns:1fr}
 body[data-app="time"]{--paper:#F4F1EA;--app:#1F2F57}
+/* ---------- fun stuff: lobster pots ---------- */
+:root{--c-lob:#0B3A43;--t-lob:#E9F1F0}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--c-lob:#7CC4B2;--t-lob:#0C1D21}}
+:root[data-theme="dark"]{--c-lob:#7CC4B2;--t-lob:#0C1D21}
+#tabLob{--tc:var(--c-lob);--tt:var(--t-lob)}
+body[data-app="lob"]{--paper:var(--t-lob);--app:var(--c-lob)}
+#lobFrame{display:block;width:100%;min-height:760px;border:0;border-radius:14px;background:transparent}
 #timeFrame{display:block;width:100%;min-height:600px;border:0;background:transparent;color-scheme:light}
 </style>
 
@@ -672,12 +678,12 @@ body[data-app="time"]{--paper:#F4F1EA;--app:#1F2F57}
   </header>
 
   <nav class="sections" role="tablist" aria-label="Sections">
-    <button role="tab" id="secGeo" aria-selected="true"><span class="sico" aria-hidden="true">△</span><span class="stx"><span class="n">Section 1</span><span class="t">Geometry</span><span class="m">Shape and construction · 11 activities</span></span></button>
+    <button role="tab" id="secGeo" aria-selected="true"><span class="sico" aria-hidden="true">△</span><span class="stx"><span class="n">Section 1</span><span class="t">Geometry</span><span class="m">Shape and construction · 10 activities</span></span></button>
     <button role="tab" id="secStats" aria-selected="false"><span class="sico" aria-hidden="true">▥</span><span class="stx"><span class="n">Section 2</span><span class="t">Statistics</span><span class="m">Probability and statistics · 3 activities</span></span></button>
-    <button role="tab" id="secNum" aria-selected="false"><span class="sico" aria-hidden="true">×</span><span class="stx"><span class="n">Section 3</span><span class="t">Number</span><span class="m">Times tables, ratio, negatives, Countdown · 4 activities</span></span></button>
+    <button role="tab" id="secNum" aria-selected="false"><span class="sico" aria-hidden="true">×</span><span class="stx"><span class="n">Section 3</span><span class="t">Number</span><span class="m">Times tables, ratio, negatives · 3 activities</span></span></button>
     <button role="tab" id="secAlg" aria-selected="false"><span class="sico" aria-hidden="true">𝑥</span><span class="stx"><span class="n">Section 4</span><span class="t">Algebra</span><span class="m">Algebra tiles and lessons · 2 activities</span></span></button>
     <button role="tab" id="secTime" aria-selected="false"><span class="sico" aria-hidden="true">◷</span><span class="stx"><span class="n">Section 5</span><span class="t">Time</span><span class="m">Clocks, durations, timetables · 13 activities</span></span></button>
-    <button role="tab" id="secPuz" aria-selected="false"><span class="sico" aria-hidden="true">⌖</span><span class="stx"><span class="n">Section 6</span><span class="t">Puzzles</span><span class="m">Traffic maze · 8 levels</span></span></button>
+    <button role="tab" id="secPuz" aria-selected="false"><span class="sico" aria-hidden="true">⌖</span><span class="stx"><span class="n">Section 6</span><span class="t">Fun stuff and puzzles</span><span class="m">Traffic maze, Countdown, Tower Topple, Lobster Pots · 4 activities</span></span></button>
   </nav>
 
   <div id="secGeoWrap" class="secwrap">
@@ -692,7 +698,6 @@ body[data-app="time"]{--paper:#F4F1EA;--app:#1F2F57}
     <button role="tab" id="tabNets" aria-selected="false"><span class="ico" aria-hidden="true">⬚</span>Nets</button>
     <button role="tab" id="tabCoords" aria-selected="false"><span class="ico" aria-hidden="true">⌖</span>Coordinates</button>
     <button role="tab" id="tabGraphs" aria-selected="false"><span class="ico" aria-hidden="true">∿</span>Graphs</button>
-    <button role="tab" id="tabTopple" aria-selected="false"><span class="ico" aria-hidden="true">▮</span>Tower Topple<span class="ttbadge">Game</span></button>
   </nav>
 
   <div id="appIso" class="app">
@@ -768,7 +773,6 @@ body[data-app="time"]{--paper:#F4F1EA;--app:#1F2F57}
   <div id="appNets" class="app" hidden></div>
   <div id="appCoords" class="app" hidden></div>
   <div id="appGraphs" class="app" hidden></div>
-  <div id="appTopple" class="app" hidden></div>
   </div>
 
   <div id="secStatsWrap" class="secwrap" hidden>
@@ -781,16 +785,14 @@ body[data-app="time"]{--paper:#F4F1EA;--app:#1F2F57}
   </div>
 
   <div id="secNumWrap" class="secwrap" hidden>
-    <nav class="apptabs few" style="--n:4" role="tablist" aria-label="Number activities">
+    <nav class="apptabs few" style="--n:3" role="tablist" aria-label="Number activities">
       <button role="tab" id="tabTT" aria-selected="true"><span class="ico" aria-hidden="true">×</span>Times tables<span class="ttbadge">Game</span></button>
       <button role="tab" id="tabRatio" aria-selected="false"><span class="ico" aria-hidden="true">▭</span>Ratio</button>
       <button role="tab" id="tabNeg" aria-selected="false"><span class="ico" aria-hidden="true">±</span>Negative numbers</button>
-      <button role="tab" id="tabCd" aria-selected="false"><span class="ico" aria-hidden="true">⏱</span>Countdown<span class="ttbadge">Game</span></button>
     </nav>
     <div id="appTT" class="app"></div>
     <div id="appRatio" class="app" hidden></div>
     <div id="appNeg" class="app" hidden></div>
-    <div id="appCd" class="app" hidden></div>
   </div>
 
   <div id="secAlgWrap" class="secwrap" hidden>
@@ -807,10 +809,16 @@ body[data-app="time"]{--paper:#F4F1EA;--app:#1F2F57}
   </div>
 
   <div id="secPuzWrap" class="secwrap" hidden>
-    <nav class="apptabs few" style="--n:1" role="tablist" aria-label="Puzzles">
+    <nav class="apptabs few" style="--n:4" role="tablist" aria-label="Fun stuff and puzzles">
       <button role="tab" id="tabTraffic" aria-selected="true"><span class="ico" aria-hidden="true">⌖</span>Traffic maze</button>
+      <button role="tab" id="tabCd" aria-selected="false"><span class="ico" aria-hidden="true">⏱</span>Countdown<span class="ttbadge">Game</span></button>
+      <button role="tab" id="tabTopple" aria-selected="false"><span class="ico" aria-hidden="true">▮</span>Tower Topple<span class="ttbadge">Game</span></button>
+      <button role="tab" id="tabLob" aria-selected="false"><span class="ico" aria-hidden="true">≈</span>Lobster Pots<span class="ttbadge">Game</span></button>
     </nav>
     <div id="appTraffic" class="app"></div>
+    <div id="appCd" class="app" hidden></div>
+    <div id="appTopple" class="app" hidden></div>
+    <div id="appLob" class="app" hidden><iframe id="lobFrame" title="Lobster Pots game"></iframe></div>
   </div>
 </div>
 
@@ -3868,8 +3876,7 @@ const APPS={
   trans:{tab:'tabTrans',el:'appTrans',hash:'transformations'},
   nets:{tab:'tabNets',el:'appNets',hash:'nets'},
   coords:{tab:'tabCoords',el:'appCoords',hash:'coordinates'},
-  graphs:{tab:'tabGraphs',el:'appGraphs',hash:'graphs'},
-  topple:{tab:'tabTopple',el:'appTopple',hash:'topple'}};
+  graphs:{tab:'tabGraphs',el:'appGraphs',hash:'graphs'}};
 const ctl={};
 function show(which){
   document.body.dataset.app=which;
@@ -3879,12 +3886,830 @@ function show(which){
   else{if(!ctl[which])ctl[which]=which==='angles'?makeAngles():which==='trans'?makeTransform():which==='nets'?makeNets():which==='coords'?makeCoords():which==='graphs'?makeGraphs():which==='topple'?makeTopple():makeBoard({id:APPS[which].el,key:which,gen:QB[which],grid:which==='scale'});ctl[which].show();}
 }
 for(const k in APPS)document.getElementById(APPS[k].tab).onclick=()=>show(k);window.__ctl=ctl;
+window.toppleShow=()=>{document.body.dataset.app='topple';if(!ctl.topple)ctl.topple=makeTopple();ctl.topple.show()};
 const h=location.hash.replace('#','');const start=Object.keys(APPS).find(k=>APPS[k].hash===h)||'iso';
 show(start);
 const redraw=()=>{window.peRedraw&&window.peRedraw();for(const k in ctl)ctl[k].redraw();};
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);
 new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 })();
+</script>
+<script type="text/html" id="lobSrc"><!DOCTYPE html>
+<html lang="en-GB" data-mode="solo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lobster Pots — solo</title>
+<meta name="claude:search" content="A single-player Lobster Pots maths game for students on their own device. Roll the forecast, buy and place pots on the shore, in the bay or at sea, roll the weather, pick lottery numbers, then work out the end-of-day bank to earn a bonus, with a day book, probability hints and an end-of-season profit chart. Styled in deep sea teal, sand and lobster coral.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, professional classroom tool with a harbour feel — the sibling of the Pirate Game app.
+   IDEA: a fisherman's day book — forecast, decisions, weather, catch — written up line by line.
+   PICTURE: a cross-section of shore, bay and open sea that changes with the weather, plus big dice.
+   COLOUR and TYPE: deep sea teal, sand, lobster coral, brass for rolls; Fraunces titles, Outfit text.
+   LAYOUT: tabs; play area left, reference/status right; ledger table full width below; stacks on phones. */
+:root{color-scheme:light dark;--sea:#0b3a43;--sea2:#0f4b56;--deep:#072a31;--sail:#f7f6f1;--coral:#e8533a;--brass:#f0b43c;--sand:#e9d8b4;
+--bg:light-dark(#f3f5f4,#0a1f24);--card:light-dark(#ffffff,#10292f);--ink:light-dark(#0f2226,#e8efee);--mute:light-dark(#56686b,#9fb3b5);--line:light-dark(#d6dfdf,#23434a);--soft:light-dark(#eef3f2,#143238)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.08;text-wrap:balance;margin:0}
+button,select,input{font:inherit;color:inherit}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.btn.primary{background:var(--coral);border-color:var(--coral);color:#fff}
+.btn.big{min-height:56px;font-size:18px;padding:0 26px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--sea);color:var(--sail);padding:14px max(4vw,16px);display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.brand svg{width:42px;height:42px;flex:none}
+.brand h1{font-size:28px;font-weight:800}
+.brand small{display:block;font-size:13px;opacity:.75;font-family:Outfit}
+.tabs{display:flex;gap:4px;background:rgba(255,255,255,.08);padding:4px;border-radius:12px;flex-wrap:wrap}
+.tabs a{color:var(--sail);text-decoration:none;padding:9px 16px;border-radius:9px;font-weight:600;min-height:40px;display:flex;align-items:center}
+.tabs a[aria-current=page]{background:var(--sail);color:var(--sea)}
+.pill{font-size:13px;background:rgba(255,255,255,.1);padding:6px 12px;border-radius:999px}
+.view{display:none}.view.on{display:block}
+.wrap{max-width:1280px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,16px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2vw,24px)}
+.lead{color:var(--mute);margin:0 0 8px}
+</style>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="20" fill="#0f4b56"/><path d="M9 17h24l-3 15H12z" fill="none" stroke="#f0b43c" stroke-width="2" stroke-linejoin="round"/><path d="M13 17l2 15M19 17l.7 15M23 17l-.7 15M29 17l-2 15M10.5 24.5h21" stroke="#f0b43c" stroke-width="1.2"/><path d="M14 17c0-5 14-5 14 0" fill="none" stroke="#f7f6f1" stroke-width="2"/></svg>
+    <div><h1>Lobster Pots</h1><small id="subBrand"></small></div>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+  <span class="pill" id="cfgPill"></span>
+</header>
+
+<style>
+/* shared bits: dice, sea strip, chances bar, ledger */
+.dice{display:flex;gap:14px;justify-content:center;align-items:center;min-height:120px}
+.die{width:clamp(80px,11vw,120px);height:clamp(80px,11vw,120px);filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
+.die.small{width:64px;height:64px}
+.die.rolling{animation:wob .12s infinite alternate}
+@keyframes wob{to{transform:rotate(8deg) translateY(-4px)}}
+.strip{border-radius:12px;overflow:hidden;line-height:0}
+.strip svg{width:100%;height:auto;display:block}
+.chances{display:flex;height:30px;border-radius:8px;overflow:hidden;font-size:13px;font-weight:700}
+.chances span{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;padding:0 4px}
+.c-C{background:#7cc4b2;color:#06302a}.c-S{background:#46606a;color:#fff}.c-X{background:var(--coral);color:#fff}
+.ledger{overflow-x:auto}
+.ledger table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.ledger th,.ledger td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.ledger th{font-size:12px;color:var(--mute);font-weight:600;text-align:right;vertical-align:bottom}
+.ledger td:first-child,.ledger th:first-child{text-align:left}
+.ledger tr.now td{background:var(--soft)}
+.tag{display:inline-block;padding:1px 8px;border-radius:6px;font-size:12.5px;font-weight:700}
+.tag.C{background:#d5efe7;color:#0c4a3c}.tag.S{background:#d9e1e4;color:#25404a}.tag.X{background:#ffe1d9;color:#9b2c14}
+.empty{color:var(--mute);padding:14px 0}
+</style>
+
+<!-- ================= CLASS DISPLAY ================= -->
+<style>
+#display{background:radial-gradient(120% 90% at 30% 10%,var(--sea2),var(--deep));color:var(--sail)}
+.dgrid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr);gap:clamp(16px,2.5vw,32px);align-items:start}
+.dpanel{background:rgba(3,22,27,.45);border:1px solid rgba(247,246,241,.12);border-radius:16px;padding:clamp(16px,2vw,24px)}
+.dayhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.dayhead h2{font-size:clamp(32px,4vw,52px)}
+.dayhead span{opacity:.8}
+.stepper{display:flex;gap:6px;margin:14px 0;flex-wrap:wrap}
+.stepper b{font-size:13px;padding:5px 12px;border-radius:999px;background:rgba(247,246,241,.1);font-weight:600;opacity:.6}
+.stepper b.on{background:var(--brass);color:#1d1503;opacity:1}.stepper b.done{opacity:.9}
+.outcome{min-height:92px;text-align:center;margin:10px 0}
+.outcome .w{font-family:Fraunces,serif;font-size:clamp(30px,4vw,48px);font-weight:800}
+.outcome .w.C{color:#9fe0cd}.outcome .w.S{color:#b9c9cf}.outcome .w.X{color:#ff9d86}
+.outcome p{margin:6px auto 0;max-width:56ch;font-size:clamp(16px,1.6vw,19px)}
+.dacts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.btn.ghost{background:rgba(247,246,241,.1);color:var(--sail);border:1px solid rgba(247,246,241,.2)}
+.timer{display:flex;align-items:center;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.timer .t{font-family:Fraunces,serif;font-size:34px;font-weight:800;min-width:3ch;text-align:center;color:var(--brass)}
+.timer select{background:rgba(247,246,241,.1);border:1px solid rgba(247,246,241,.2);color:var(--sail);border-radius:10px;min-height:44px;padding:0 8px}
+.timer select option{color:#111}
+.ref h3{font-size:19px;margin:0 0 8px}
+.ref table{width:100%;border-collapse:collapse;font-size:15px;margin-bottom:16px}
+.ref td,.ref th{padding:6px 8px;border-bottom:1px solid rgba(247,246,241,.14);text-align:left}
+.ref th{font-size:12.5px;opacity:.7;font-weight:600}
+.ref tr.hl td{background:rgba(240,180,60,.22)}
+.ref .ev{font-size:14px;line-height:1.4;display:grid;gap:6px}
+.ref .ev div{display:grid;grid-template-columns:22px 1fr;gap:6px}
+.ref .ev div.hl{background:rgba(232,83,58,.3);border-radius:6px}
+#display .ledger th,#display .ledger td{border-color:rgba(247,246,241,.14)}
+#display .ledger th{color:rgba(247,246,241,.7)}
+#display .ledger tr.now td{background:rgba(240,180,60,.15)}
+@media(max-width:900px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main>
+<section id="display" class="view" data-for="class">
+ <div class="wrap">
+  <div class="dgrid">
+   <div class="dpanel">
+     <div class="dayhead"><h2 id="dDay">Day 1</h2><span id="dDayOf"></span></div>
+     <div class="strip" id="dStrip"></div>
+     <div class="stepper" id="dSteps"></div>
+     <div class="dice" id="dDice"></div>
+     <div class="outcome" aria-live="polite"><div class="w" id="dW"></div><p id="dP"></p></div>
+     <div class="dacts" id="dActs"></div>
+     <div class="timer" id="dTimer"><label for="tSel" style="opacity:.8">Decision timer</label><select id="tSel"><option value="0">Off</option><option value="30">30 s</option><option value="60" selected>60 s</option><option value="90">90 s</option><option value="120">2 min</option></select><button class="btn ghost" id="tGo">Start</button><span class="t" id="tT"></span></div>
+   </div>
+   <div class="dpanel ref" id="dRef"></div>
+  </div>
+  <div class="dpanel" style="margin-top:24px">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px"><h3 style="font-size:20px">Ship's log</h3><div style="display:flex;gap:8px"><button class="btn ghost" id="dUndo">Undo last roll</button><button class="btn ghost" id="dNew">New game</button></div></div>
+   <div class="ledger" id="dLog"></div>
+  </div>
+ </div>
+</section>
+
+<!-- ================= PRINT ================= -->
+<style>
+.pgrid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:clamp(20px,3vw,36px);align-items:start}
+.card h2{font-size:28px;margin-bottom:6px}
+.f{display:grid;gap:6px;margin-top:14px}.f>label,.f>.lbl{font-weight:600;font-size:15px}
+.num{display:flex;align-items:center;gap:12px}
+.num input[type=range]{flex:1;accent-color:var(--coral)}
+.num output{font-family:Fraunces,serif;font-weight:800;font-size:30px;width:2.2em;text-align:right}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--coral)}
+.paper{background:#fff;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.18);aspect-ratio:297/210;overflow:hidden}
+.paper svg{width:100%;height:100%;display:block}
+.status{font-size:14px;color:var(--mute);min-height:1.4em}
+.status a{color:var(--coral);font-weight:600}
+@media(max-width:900px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="print" class="view" data-for="class">
+ <div class="wrap pgrid">
+  <div class="card">
+   <h2>Record sheets</h2>
+   <p class="lead">One A4 landscape sheet per student, set up for the current options. Change options in Settings.</p>
+   <div class="f"><label for="nSheets">How many sheets</label><div class="num"><input type="range" id="nSheets" min="1" max="40" value="30"><output id="nOut">30</output></div></div>
+   <label class="chk"><input type="checkbox" id="rulesPage" checked> Add a rules page at the front</label>
+   <label class="chk"><input type="checkbox" id="prefill" checked> Fill in the starting bank and pots</label>
+   <div class="f"><button class="btn primary big" id="btnPdf">Download PDF</button><div class="status" id="pdfStatus" role="status"></div></div>
+  </div>
+  <div><div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--mute);font-size:14px"><strong style="color:var(--ink)">Preview</strong><span id="pvNote"></span></div><div class="paper" id="paper"></div></div>
+ </div>
+</section>
+
+<!-- ================= SOLO PLAY ================= -->
+<style>
+.sgrid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(260px,1fr);gap:clamp(16px,2.5vw,28px);align-items:start}
+.shead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.shead h2{font-size:clamp(28px,3.4vw,40px)}
+.shead span{color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--soft);border-radius:12px;padding:12px}
+.stat small{display:block;color:var(--mute);font-size:13px}
+.stat b{font-family:Fraunces,serif;font-size:clamp(24px,3vw,32px);font-weight:800}
+.sec{margin-top:18px}
+.sec h3{font-size:18px;font-family:Outfit;font-weight:700;margin:0 0 8px}
+.qty{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.qty .nm b{display:block}.qty .nm small{color:var(--mute)}
+.spin{display:flex;align-items:center;gap:6px}
+.spin button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:22px;font-weight:700;cursor:pointer;line-height:1}
+.spin input{width:64px;height:44px;text-align:center;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:18px;font-weight:700}
+.note{font-size:14px;padding:10px 12px;border-radius:10px;background:var(--soft);margin-top:10px}
+.note.bad{background:light-dark(#fdeae5,#3a1c16);color:light-dark(#9b2c14,#ffb4a3)}
+.res{display:grid;gap:4px;font-size:15.5px;margin-top:10px}
+.res div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:4px 0}
+.res div b{font-variant-numeric:tabular-nums}
+.headline{font-family:Fraunces,serif;font-weight:800;font-size:clamp(28px,3.4vw,40px);margin:8px 0 2px}
+.headline.C{color:#1b7a62}.headline.S{color:#46606a}.headline.X{color:var(--coral)}
+.evcard{border-left:4px solid var(--coral);padding:4px 0 4px 12px;margin-top:8px}
+.chart{position:relative;height:240px;margin-top:12px}.chart svg{position:absolute;inset:0;width:100%;height:100%}
+.big-result{font-family:Fraunces,serif;font-weight:800;font-size:clamp(40px,6vw,64px);line-height:1}
+@media(max-width:900px){.sgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="solo" class="view" data-for="solo">
+ <div class="wrap">
+  <div class="sgrid">
+   <div class="card" id="sMain"></div>
+   <div class="card">
+     <div class="stats"><div class="stat"><small>Bank</small><b id="sCash">£0</b></div><div class="stat"><small>Pots</small><b id="sPots">20</b></div><div class="stat"><small>Day</small><b id="sDay">1</b></div></div>
+     <div class="strip" id="sStrip" style="margin-top:14px"></div>
+     <div class="sec"><h3>Money made and lost</h3><div id="sRates"></div></div>
+   </div>
+  </div>
+  <div class="card" style="margin-top:22px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="font-size:20px">Your day book</h3><button class="btn" id="sRestart">Start again</button></div><div class="ledger" id="sLog"></div></div>
+ </div>
+</section>
+
+<!-- ================= SETTINGS ================= -->
+<style>
+.setg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.card h3{font-size:20px;margin:0 0 4px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.presets button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.presets button[aria-pressed=true]{background:var(--sea);color:var(--sail);border-color:var(--sea)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:none;min-height:42px;padding:0 16px;cursor:pointer;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--coral);color:#fff}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.row label,.row .lbl{font-weight:600}.row small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.row input[type=number]{width:84px;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);font-size:16px}
+.row select{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px}
+.rates{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center;margin-top:8px}
+.rates input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);font-size:16px}
+.rates span{font-size:13px;color:var(--mute);font-weight:600}
+.evs{display:grid;gap:2px}
+.evs label{display:grid;grid-template-columns:22px 1fr;gap:8px;padding:6px 0;cursor:pointer;font-size:14.5px;line-height:1.35}
+.evs input{accent-color:var(--coral);width:18px;height:18px}
+.evs small{color:var(--mute);display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips label{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;min-height:44px}.chips input{accent-color:var(--coral);width:18px;height:18px}
+.applybar{position:sticky;bottom:0;background:var(--bg);padding:12px 0;margin-top:18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line)}
+</style>
+<section id="settings" class="view">
+ <div class="wrap">
+  <h2 style="font-size:clamp(28px,3.4vw,40px)">Game options</h2>
+  <p class="lead" id="setLead"></p>
+  <div class="presets" id="presets"></div>
+  <div class="setg">
+   <div class="card"><h3>Weather</h3>
+     <div class="row"><span class="lbl">Forecast<small>Roll a forecast die each morning first</small></span><div class="seg" data-k="forecast"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+     <div class="row"><span class="lbl">Weather dice<small>Two dice are added: middle totals are likelier</small></span><div class="seg" data-k="dice"><button data-v="1">1 die</button><button data-v="2">2 dice</button></div></div>
+     <div class="row"><span class="lbl">Weekends<small>Play Saturday and Sunday too</small></span><div class="seg" data-k="weekends"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+     <div class="row"><span class="lbl">Weather chart<small id="wtNote">Which rolls are calm, stormy or an event</small></span><button class="btn" id="editWtS" type="button">Edit chart</button></div>
+     <div class="row"><label for="o_days">Days<small>Repeating through the week</small></label><input type="number" id="o_days" data-k="days" min="3" max="21"></div>
+     <h3 style="margin-top:14px;font-size:17px">Special events</h3><div class="evs" id="evList"></div>
+   </div>
+   <div class="card"><h3>Money made and lost</h3>
+     <div class="row"><label for="o_pay">Catch values</label><select id="o_pay"></select></div>
+     <div class="rates"><span></span><span>Calm £ per pot</span><span>Stormy £ per pot</span>
+       <span>Bay</span><input type="number" min="0" max="20" data-r="bayC" aria-label="Bay calm"><input type="number" min="0" max="20" data-r="bayS" aria-label="Bay stormy">
+       <span>Sea</span><input type="number" min="0" max="20" data-r="seaC" aria-label="Sea calm"><input type="number" min="0" max="20" data-r="seaS" aria-label="Sea stormy"></div>
+     <label class="chk"><input type="checkbox" data-b="sink"> Storms sink every pot at sea</label>
+     <div class="row"><label for="o_price">Price of a new pot (£)</label><input type="number" id="o_price" data-k="price" min="1" max="10"></div>
+     <div class="row"><label for="o_resale">Pots sell back for (£ each)<small>At the end of the game</small></label><input type="number" id="o_resale" data-k="resale" min="0" max="10"></div>
+     <div class="row"><label for="o_fuel">Boat fuel (£ per day)<small>Paid on any day pots go to bay or sea</small></label><input type="number" id="o_fuel" data-k="fuel" min="0" max="20"></div>
+     <div class="row"><label for="o_int">Friday interest (%)<small>Added to the bank every Friday, rounded down</small></label><input type="number" id="o_int" data-k="interest" min="0" max="50"></div>
+   </div>
+   <div class="card"><h3>Lottery</h3>
+     <div class="row"><span class="lbl">Lottery<small>Students pick a number; if the weather roll lands on it they win</small></span><div class="seg" data-k="lotto"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+     <div class="row"><label for="o_lp">Prize (£)</label><input type="number" id="o_lp" data-k="lottoPrize" min="0" max="1000"></div>
+     <div class="row"><label for="o_lc">Ticket price (£)<small>0 = free to enter</small></label><input type="number" id="o_lc" data-k="lottoCost" min="0" max="50"></div>
+     <div style="font-weight:600;margin:12px 0 6px">Lottery days</div><div class="chips" id="ldays"></div>
+   </div>
+   <div class="card"><h3>Pots and limits</h3>
+     <div class="row"><label for="o_pots">Starting pots</label><input type="number" id="o_pots" data-k="startPots" min="1" max="60"></div>
+     <div class="row"><label for="o_cash">Starting money (£)</label><input type="number" id="o_cash" data-k="startCash" min="0" max="200"></div>
+     <div class="row"><label for="o_cap">Bay limit<small>Most pots allowed in the bay (0 = no limit)</small></label><input type="number" id="o_cap" data-k="bayCap" min="0" max="60"></div>
+     <div class="row"><label for="o_max">Pot limit<small>Most pots anyone can own (0 = no limit)</small></label><input type="number" id="o_max" data-k="maxPots" min="0" max="200"></div>
+     <div class="row solo-only"><span class="lbl">Work out the bank<small>Students type their end-of-day bank before seeing it</small></span><div class="seg" data-k="check"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+     <div class="row solo-only"><label for="o_bonus">Bonus for a right answer (£)<small>Paid when the end-of-day bank is right first time</small></label><input type="number" id="o_bonus" data-k="bonus" min="0" max="100"></div>
+     <div class="row solo-only"><span class="lbl">Probability hints<small>Show chances and expected £ per pot</small></span><div class="seg" data-k="hints"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+   </div>
+  </div>
+  <div class="applybar"><button class="btn primary big" id="applyBtn">Start a new game with these options</button><span class="status" id="applyNote"></span></div>
+ </div>
+</section>
+
+<!-- ================= RULES ================= -->
+<style>
+#rules .rg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+#rules h2{font-size:clamp(30px,4vw,44px);margin-bottom:10px}
+#rules h3{font-size:22px;margin:24px 0 10px}
+#rules li,#rules p{max-width:68ch}#rules li{margin:6px 0}
+#rules table{border-collapse:collapse;width:100%;font-size:15px}
+#rules td,#rules th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
+#rules th{font-size:13px;color:var(--mute)}
+@media(max-width:900px){#rules .rg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="rules" class="view"><div class="wrap"><div id="rulesBody"></div></div></section>
+</main>
+
+<style>
+.dlg{position:fixed;inset:0;background:rgba(4,20,24,.6);display:none;align-items:center;justify-content:center;z-index:9;padding:16px}
+.dlg.on{display:flex}
+.dlg .box{background:var(--card);color:var(--ink);border-radius:14px;padding:24px;max-width:420px;width:100%}
+.dlg h3{font-size:24px;margin-bottom:8px}
+.dlg .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.solo-only{display:none}html[data-mode=solo] .solo-only{display:flex}
+</style>
+<style>
+.box.wide{max-width:760px}
+.wtg{overflow-x:auto;margin-top:8px}
+.wtg table{border-collapse:separate;border-spacing:4px;font-size:14px}
+.wtg th{font-size:13px;color:var(--mute);font-weight:600;padding:2px 4px}
+.wtg button{width:46px;height:44px;border-radius:8px;border:0;font-weight:800;cursor:pointer;font-size:15px}
+.wtg .p{font-size:12.5px;color:var(--mute);white-space:nowrap;padding-left:8px;text-align:left}
+.wkey{display:flex;gap:12px;flex-wrap:wrap;font-size:14px;margin-top:10px;color:var(--mute)}
+.wtInline{display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:16px;text-align:left}
+.wtInline .wtg{margin:0}
+.wtInline th{color:rgba(247,246,241,.7)}
+.wtInline tr.hl th,.wtInline tr.hl td{background:rgba(240,180,60,.22)}
+.wtInline tr.hl th{color:var(--brass)}
+.wtInline .p{color:rgba(247,246,241,.7)}
+.wtInline .wtg button{width:36px;height:36px;font-size:14px}
+.wtInline .wtg table{border-spacing:3px}
+.wtInline.d2 .wtg button{width:32px;height:34px;font-size:13px}
+.wtInline .wtg th{font-size:12.5px;padding:0 3px}
+.wtInline .p{font-size:12px;padding-left:4px}
+.wtSide .btn{white-space:nowrap}
+.wtSide{display:grid;gap:10px;justify-items:center;width:200px;text-align:center}
+.wtSide p{margin:0;font-size:14px;opacity:.8}
+.wtSide .wkey{color:rgba(247,246,241,.8);justify-content:center;margin:0}
+.pick{margin-top:16px;display:grid;gap:12px;justify-items:center}
+.pickh{font-weight:700;font-size:17px}.pickh span{font-weight:400;opacity:.7;font-size:14px;margin-left:6px}
+.tiles{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.tile{width:88px;border:3px solid transparent;border-radius:14px;padding:8px 4px 6px;cursor:pointer;display:grid;justify-items:center;gap:4px;font-weight:700;font-size:14px;transition:transform .12s}
+.tile:hover{transform:translateY(-2px)}
+.tile .tdie{width:56px;height:56px;filter:none}
+.tile.C{background:#7cc4b2;color:#06302a}.tile.S{background:#46606a;color:#fff;border-color:rgba(255,255,255,.25)}.tile.X{background:var(--coral);color:#fff}
+.tiles.d2 .tile{width:60px;padding:8px 2px 6px}.tiles.d2 .tile b{font-family:Fraunces,serif;font-size:26px;line-height:1.1}.tiles.d2 .tile span{font-size:11.5px}
+.pickf{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.lotto{margin-top:12px;background:rgba(240,180,60,.18);border:1px solid rgba(240,180,60,.5);border-radius:10px;padding:10px 14px;font-size:clamp(15px,1.5vw,18px)}
+</style>
+<div class="dlg" id="wtDlg" role="dialog" aria-modal="true" aria-labelledby="wtT"><div class="box wide"><h3 id="wtT">Weather chart</h3><p class="lead" id="wtSub"></p><div class="wtg" id="wtGrid"></div>
+<div class="wkey"><span><span class="tag C">C</span> Calm</span><span><span class="tag S">S</span> Stormy</span><span id="wtXkey"><span class="tag X">E</span> Special event</span></div>
+<div class="acts"><button class="btn" id="wtReset">Reset to default</button><button class="btn primary" id="wtDone">Done</button></div></div></div>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="box"><h3 id="dlgT"></h3><p id="dlgP" class="lead"></p><div class="acts"><button class="btn" id="dlgNo">Cancel</button><button class="btn primary" id="dlgYes">Yes</button></div></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"><\/script>
+<script>
+{
+const MODE=document.documentElement.dataset.mode==='solo'?'solo':'class';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
+const d6=()=>rnd(6)+1;
+const money=v=>(v<0?'−£':'£')+Math.abs(v);
+const DAYN=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const wd=(i,c)=>(c||C()).weekends?i%7:i%5;
+const dayName=(i,c)=>DAYN[wd(i,c)];
+const isLotto=(c,i)=>!!c.lotto&&(c.lottoDays||[]).includes(wd(i,c));
+const ldText=c=>{const a=(c.lottoDays||[]).filter(i=>c.weekends||i<5).sort().map(i=>DAYN[i]+'s');return a.length>1?a.slice(0,-1).join(', ')+' and '+a.at(-1):a[0]||'no days'};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------------- rules engine ---------------- */
+const EVENTS=[
+ {id:'thief',n:'Pot thief',fx:'Calm, but any pots left on the shore are stolen.'},
+ {id:'rare',n:'Rare catch',fx:'Calm, and all money earned today is doubled.'},
+ {id:'raid',n:'Bank raid',fx:"Calm, but all money in the bank before today's catch is stolen."},
+ {id:'hike',n:'Price hike',fx:'Calm, but new pots cost double tomorrow.'},
+ {id:'gale',n:'Gale',fx:'All pots at sea and half the pots in the bay (rounded down) are destroyed. Bay pots left earn the stormy rate.'},
+ {id:'severe',n:'Severe storm',fx:'All pots in the bay and at sea are destroyed. Nothing is earned.'}
+];
+/* weather tables: C (calm) and X (special) as [lo,hi]; everything else is stormy */
+const T1={1:{C:[1,1]},2:{C:[1,2]},3:{C:[1,3]},4:{C:[1,3],X:[6,6]},5:{C:[1,3],X:[5,6]},6:{C:[1,2],X:[4,6]}};
+const T2={1:{C:[2,4]},2:{C:[2,5]},3:{C:[2,7]},4:{C:[2,7],X:[11,12]},5:{C:[2,7],X:[9,12]},6:{C:[2,6],X:[8,12]}};
+const N1={C:[1,3],X:[6,6]},N2={C:[2,7],X:[11,12]};
+const PAY={balanced:{n:'Balanced (recommended): bay £1/£2, sea £4/£0',r:{bayC:1,bayS:2,seaC:4,seaS:0},sink:false},
+ classic:{n:'Original spreadsheet: bay £1/£2, sea £3/£0',r:{bayC:1,bayS:2,seaC:3,seaS:0},sink:false},
+ steady:{n:'Steady: bay £2/£1, sea £4/£0',r:{bayC:2,bayS:1,seaC:4,seaS:0},sink:false},
+ risky:{n:'High risk: bay £1/£1, sea £5 — storms sink sea pots',r:{bayC:1,bayS:1,seaC:5,seaS:0},sink:true},
+ generous:{n:'Generous: bay £2/£2, sea £5/£1',r:{bayC:2,bayS:2,seaC:5,seaS:1},sink:false}};
+const BASE={forecast:1,dice:1,days:10,ev:{thief:1,rare:1,raid:1,hike:1,gale:1,severe:1},r:{bayC:1,bayS:2,seaC:4,seaS:0},sink:false,startPots:20,startCash:0,price:5,resale:2,bayCap:20,maxPots:0,fuel:0,interest:0,hints:1,check:1,bonus:10,weekends:0,wt:{},lotto:0,lottoPrize:50,lottoCost:0,lottoDays:[2,5]};
+const PRESETS={
+ simple:{n:'Simple',d:'No forecast, one die, five days, no special events.',c:{forecast:0,dice:1,days:5,ev:{}}},
+ classic:{n:'Classic',d:'Forecast, one die, ten days, all six events, balanced money values.',c:{}},
+ twodice:{n:'Two dice',d:'Classic with two weather dice added together.',c:{dice:2}},
+ fullweek:{n:'Full week',d:'Seven days a week for two weeks, with a lottery on Wednesdays and Saturdays.',c:{weekends:1,days:14,lotto:1}},
+ advanced:{n:'Advanced',d:'Two dice, risky sea, fuel costs, a bay limit and Friday interest.',c:{dice:2,r:{bayC:1,bayS:1,seaC:5,seaS:0},sink:true,fuel:2,bayCap:12,interest:10,maxPots:40}}
+};
+const mk=c=>JSON.parse(JSON.stringify(Object.assign({},BASE,c,{ev:c.ev?c.ev:BASE.ev,r:c.r?c.r:BASE.r})));
+const anyEv=c=>EVENTS.some(e=>c.ev[e.id]);
+const tableFor=(c,f)=>c.dice===2?(c.forecast?T2[f]:N2):(c.forecast?T1[f]:N1);
+const inR=(v,r)=>r&&v>=r[0]&&v<=r[1];
+const LO=c=>c.dice===2?2:1,HI=c=>c.dice===2?12:6,wtKey=c=>c.dice+(c.forecast?'f':'n');
+function defRow(c,f){const t=tableFor(c,f||1);let s='';for(let v=LO(c);v<=HI(c);v++)s+=inR(v,t.C)?'C':inR(v,t.X)?'X':'S';return s}
+function rowOf(c,f){const w=c.wt&&c.wt[wtKey(c)]&&c.wt[wtKey(c)][c.forecast?(f||1):0];return w&&w.length===HI(c)-LO(c)+1?w:defRow(c,f)}
+const isCustomWt=c=>!!(c.wt&&c.wt[wtKey(c)]&&Object.keys(c.wt[wtKey(c)]).length);
+function weatherOf(c,f,roll,rw){const L=(rw||rowOf(c,f))[roll-LO(c)]||'S';return L==='X'&&!anyEv(c)?'S':L}
+function ranges(c,f,rw){const row=rw||rowOf(c,f),ev=anyEv(c),o={C:[],S:[],X:[]};for(let i=0;i<row.length;i++){let L=row[i];if(L==='X'&&!ev)L='S';o[L].push(i+LO(c))}
+ const fm=a=>{if(!a.length)return '—';const runs=[];let st=a[0],p=a[0];for(const v of a.slice(1)){if(v===p+1){p=v;continue}runs.push([st,p]);st=p=v}runs.push([st,p]);return runs.map(r=>r[0]===r[1]?String(r[0]):`${r[0]}–${r[1]}`).join(', ')};
+ return{C:fm(o.C),S:fm(o.S),X:fm(o.X)}}
+const waysOf=(c,v)=>c.dice===2?6-Math.abs(v-7):1;
+function probs(c,f,rw){const ways=c.dice===2?[...Array(11)].map((_,i)=>({v:i+2,w:6-Math.abs(i-5)})):[...Array(6)].map((_,i)=>({v:i+1,w:1}));
+ const tot=c.dice===2?36:6,p={C:0,S:0,X:0};ways.forEach(o=>p[weatherOf(c,f,o.v,rw)]+=o.w);return{p,tot}}
+const W={C:'Calm',S:'Stormy',X:'Special event'};
+function resolve(c,st,dec,wRoll,sRoll){
+ const price=c.price*(st.hike?2:1),cost=dec.buy*price,out=dec.bay+dec.sea,fuel=out>0?c.fuel:0;
+ const row={day:st.day,f:st.f,wRoll,sRoll:null,startCash:st.cash,startPots:st.pots,buy:dec.buy,cost,fuel,shore:dec.shore,bay:dec.bay,sea:dec.sea,eb:0,es:0,lost:0,stolen:0,int:0,ev:null,note:'',lotto:null,ticket:0,prize:0};
+ const ticket=isLotto(c,st.day)&&dec.lotto!=null?c.lottoCost:0;row.ticket=ticket;
+ let cash=st.cash-cost-fuel-ticket,pots=st.pots+dec.buy,hike=false;row.midCash=cash;row.midPots=pots;
+ let w=weatherOf(c,st.f,wRoll),ev=null;
+ if(w==='X'){row.sRoll=sRoll;ev=EVENTS[sRoll-1];if(!c.ev[ev.id]){row.note=`${ev.n} is not in play, so it is calm.`;ev=null;w='C'}}
+ const R=c.r;
+ if(w==='C'){row.eb=dec.bay*R.bayC;row.es=dec.sea*R.seaC}
+ else if(w==='S'){row.eb=dec.bay*R.bayS;row.es=dec.sea*R.seaS;if(c.sink&&dec.sea){row.lost=dec.sea;row.note=`The storm sank ${dec.sea} pot${dec.sea>1?'s':''} at sea.`}}
+ else{row.ev=ev.id;
+  if(['thief','rare','raid','hike'].includes(ev.id)){row.eb=dec.bay*R.bayC;row.es=dec.sea*R.seaC}
+  if(ev.id==='thief')row.lost=dec.shore;
+  if(ev.id==='rare'){row.eb*=2;row.es*=2}
+  if(ev.id==='raid'){row.stolen=Math.max(0,cash);cash-=row.stolen}
+  if(ev.id==='hike')hike=true;
+  if(ev.id==='gale'){const hb=Math.floor(dec.bay/2);row.lost=dec.sea+hb;row.eb=(dec.bay-hb)*R.bayS;row.es=0}
+  if(ev.id==='severe'){row.lost=dec.bay+dec.sea}}
+ row.w=w;cash+=row.eb+row.es;pots-=row.lost;
+ if(isLotto(c,st.day)&&dec.lotto!=null){row.lotto=dec.lotto;if(wRoll===dec.lotto){row.prize=c.lottoPrize;cash+=row.prize}}
+ if(c.interest>0&&wd(st.day,c)===4&&cash>0){row.int=Math.floor(cash*c.interest/100);cash+=row.int}
+ row.endCash=cash;row.endPots=pots;return{row,next:{day:st.day+1,cash,pots,hike,f:null}}}
+function explain(c,row){const L=[];const w=row.w,R=c.r,ev=row.ev&&EVENTS.find(e=>e.id===row.ev);
+ if(ev)L.push(ev.fx);
+ if(w==='C'||(ev&&['thief','rare','raid','hike'].includes(ev.id)))L.push(`Bay pots earn ${money(R.bayC)} each, sea pots ${money(R.seaC)} each${ev&&ev.id==='rare'?', then double it':''}.`);
+ if(w==='S')L.push(`Bay pots earn ${money(R.bayS)} each, sea pots ${money(R.seaS)} each.${c.sink?' Every pot at sea sinks.':''}`);
+ if(row.note&&!row.ev)L.push(row.note);
+ if(c.interest>0&&wd(row.day,c)===4)L.push(`It's Friday: add ${c.interest}% interest to your bank (round down).`);
+ return L.join(' ')}
+
+/* ---------------- dice & pictures ---------------- */
+const PIP={1:[[50,50]],2:[[28,28],[72,72]],3:[[28,28],[50,50],[72,72]],4:[[28,28],[72,28],[28,72],[72,72]],5:[[28,28],[72,28],[50,50],[28,72],[72,72]],6:[[28,26],[72,26],[28,50],[72,50],[28,74],[72,74]]};
+const dieSVG=(n,cls='',col='#fff')=>`<svg class="die ${cls}" viewBox="0 0 100 100" role="img" aria-label="${n?'die showing '+n:'die'}"><rect x="4" y="4" width="92" height="92" rx="18" fill="${col}" stroke="rgba(0,0,0,.15)" stroke-width="2"/>${n?PIP[n].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="8.5" fill="${col==='#e8533a'?'#fff':'#111'}"/>`).join(''):''}</svg>`;
+async function rollInto(el,count,col){const fin=[...Array(count)].map(d6);
+ if(!reduce()){for(let i=0;i<12;i++){el.innerHTML=[...Array(count)].map(()=>dieSVG(d6(),'rolling',col)).join('');await wait(55+i*6)}}
+ el.innerHTML=fin.map(v=>dieSVG(v,'',col)).join('');return fin}
+const POT='<g><path d="M-9 -6h18l-2.5 13h-13z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M-5 -6l1.2 13M0 -6v13M5 -6l-1.2 13M-8.2 0.5h16.4" stroke="currentColor" stroke-width=".9"/><path d="M-6 -6c0-5 12-5 12 0" fill="none" stroke="currentColor" stroke-width="1.6"/></g>';
+function stripSVG(w,counts){const storm=w==='S'||w==='X';const sky=w?(storm?'#5d6f76':'#9fd6e6'):'#8fc3d2';
+ const lab=(x,t,n)=>`<text x="${x}" y="122" text-anchor="middle" font-family="Outfit,Arial" font-size="15" font-weight="700" fill="#fff">${t}</text>`+(counts?`<g transform="translate(${x-14} 92)" color="#fff">${POT}</g><text x="${x+2}" y="98" font-family="Fraunces,Georgia" font-weight="800" font-size="22" fill="#fff">${n}</text>`:'');
+ const rain=storm?[...Array(26)].map((_,i)=>`<path d="M${20+i*23} ${8+(i%3)*6}l-6 16" stroke="#dfe8eb" stroke-width="1.6" opacity=".7"/>`).join(''):'';
+ const sun=w==='C'?'<circle cx="540" cy="30" r="18" fill="#ffd36b"/>':'';
+ const cloud=storm?'<g fill="#3f4f55"><ellipse cx="470" cy="28" rx="44" ry="16"/><ellipse cx="510" cy="22" rx="34" ry="18"/><ellipse cx="545" cy="32" rx="30" ry="13"/></g>':'';
+ const bolt=w==='X'?'<path d="M512 40l-12 22h12l-8 20 22-28h-12l8-14z" fill="#ffd36b"/>':'';
+ const wave=(y,c,a)=>`<path d="M150 ${y} q 15 -${a} 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 V140 H150z" fill="${c}"/>`;
+ return `<svg viewBox="0 0 600 140" role="img" aria-label="Shore, bay and sea${w?', '+W[w]:''}"><rect width="600" height="140" fill="${sky}"/>${sun}${cloud}${bolt}${rain}
+ <path d="M0 70 Q 90 58 160 74 L160 140 L0 140z" fill="#d9c08a"/>${wave(storm?72:76,'#4aa3a2',storm?7:3)}<rect x="360" y="${storm?66:72}" width="240" height="80" fill="#1d5a6c"/>${storm?'<path d="M360 66 q 20 -10 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0" fill="#1d5a6c"/>':''}
+ <path d="M360 70 v70" stroke="rgba(255,255,255,.35)" stroke-dasharray="4 4"/>${lab(70,'Shore',counts&&counts.shore)}${lab(255,'Bay',counts&&counts.bay)}${lab(480,'Sea',counts&&counts.sea)}</svg>`}
+function chancesHTML(c,f,rw){const {p,tot}=probs(c,f,rw);return `<div class="chances" role="img" aria-label="Chances">`+['C','S','X'].filter(k=>p[k]).map(k=>`<span class="c-${k}" style="width:${100*p[k]/tot}%">${k==='X'?'Event':W[k]} ${p[k]}/${tot}</span>`).join('')+'</div>'}
+function ratesHTML(c){return `<table style="width:100%;border-collapse:collapse;font-size:15px"><tr><th style="text-align:left"></th><th>Calm</th><th>Stormy</th></tr><tr><td><b>Shore</b></td><td>£0</td><td>£0</td></tr><tr><td><b>Bay</b></td><td>${money(c.r.bayC)}</td><td>${money(c.r.bayS)}</td></tr><tr><td><b>Sea</b></td><td>${money(c.r.seaC)}</td><td>${money(c.r.seaS)}${c.sink?' and the pot sinks':''}</td></tr></table>
+ <p style="font-size:14px;margin:8px 0 0;opacity:.85">New pots ${money(c.price)} each · sell back at the end for ${money(c.resale)}${c.fuel?` · fuel ${money(c.fuel)} a day`:''}${c.interest?` · ${c.interest}% interest on Fridays`:''}${c.bayCap?` · bay holds ${c.bayCap}`:''}${c.maxPots?` · own at most ${c.maxPots}`:''}${c.lotto?` · lottery on ${ldText(c)}: match the roll to win ${money(c.lottoPrize)}${c.lottoCost?` (ticket ${money(c.lottoCost)})`:''}`:''}</p>`}
+
+/* ---------------- state ---------------- */
+const KEY='lobster-pots-'+MODE+'-v1';
+let S={cfg:mk({}),preset:'classic',draft:null,n:30,rulesPage:true,prefill:true,cls:{days:[],cur:null},solo:null};
+try{const t=JSON.parse(localStorage.getItem(KEY)||'null');if(t)S=Object.assign(S,t)}catch(e){}
+const fillCfg=c=>{for(const k in BASE)if(c[k]===undefined)c[k]=JSON.parse(JSON.stringify(BASE[k]));return c};fillCfg(S.cfg);if(S.solo&&S.solo.cfg)fillCfg(S.solo.cfg);
+const oldDef=c=>c.price===2&&c.resale===2&&!c.bayCap&&c.r&&c.r.bayC===1&&c.r.bayS===2&&c.r.seaC===3&&c.r.seaS===0&&!c.sink;
+const toNew=c=>{c.price=5;c.resale=2;c.bayCap=20;c.r={bayC:1,bayS:2,seaC:4,seaS:0}};
+if(!S.v2&&oldDef(S.cfg)){toNew(S.cfg);if(S.solo&&S.solo.cfg&&!S.solo.rows.length)toNew(S.solo.cfg)}S.v2=1;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const C=()=>S.cfg;
+function cfgSummary(c){return `${c.days} days${c.weekends?' incl. weekends':''} · ${c.forecast?'forecast':'no forecast'} · ${c.dice} ${c.dice===2?'dice':'die'} · ${anyEv(c)?EVENTS.filter(e=>c.ev[e.id]).length+' events':'no events'}${c.lotto?' · lottery':''}${isCustomWt(c)?' · custom chart':''}`}
+
+/* ---------------- routing ---------------- */
+const VIEWS=MODE==='class'?[['display','Display'],['print','Print sheets'],['settings','Settings'],['rules','Rules']]:[['solo','Play'],['settings','Settings'],['rules','Rules']];
+$('#tabs').innerHTML=VIEWS.map(([k,n])=>`<a href="#${k}" data-v="${k}">${n}</a>`).join('');
+$('#subBrand').textContent=MODE==='class'?'Class display and record sheets':'Play on your own';
+function route(){const ids=VIEWS.map(v=>v[0]);const v=ids.includes((window.__nav||location.hash).slice(1))?(window.__nav||location.hash).slice(1):ids[0];
+ $$('.view').forEach(x=>x.classList.toggle('on',x.id===v));$$('#tabs a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ if(v==='print')drawPreview();if(v==='settings')renderSettings()}
+addEventListener('hashchange',route);
+function ask(t,p,yes){$('#dlgT').textContent=t;$('#dlgP').textContent=p;$('#dlgYes').textContent=yes||'Yes';$('#dlg').classList.add('on');$('#dlgYes').focus();
+ return new Promise(res=>{const done=v=>{$('#dlg').classList.remove('on');res(v)};$('#dlgYes').onclick=()=>done(true);$('#dlgNo').onclick=()=>done(false)})}
+
+/* ---------------- settings UI ---------------- */
+let D=null;/* draft */
+function renderSettings(){D=D||JSON.parse(JSON.stringify(S.cfg));
+ $('#setLead').textContent=MODE==='class'?'Choose a preset, then adjust anything. The display, the rules and the printed sheets all follow these options.':'Pick a preset (your teacher may tell you which), then start a new game.';
+ $('#presets').innerHTML=Object.entries(PRESETS).map(([k,p])=>`<button data-p="${k}" aria-pressed="${matchPreset()===k}" title="${esc(p.d)}">${p.n}</button>`).join('')+`<button data-p="custom" aria-pressed="${matchPreset()==='custom'}" disabled>Custom</button>`;
+ $$('.seg[data-k]').forEach(s=>{const k=s.dataset.k;s.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===+D[k]))});
+ $$('input[data-k]').forEach(i=>i.value=D[i.dataset.k]);
+ $$('input[data-r]').forEach(i=>i.value=D.r[i.dataset.r]);
+ $('input[data-b=sink]').checked=!!D.sink;
+ $('#o_pay').innerHTML=Object.entries(PAY).map(([k,p])=>`<option value="${k}">${p.n}</option>`).join('')+'<option value="custom">Custom values</option>';
+ $('#o_pay').value=Object.keys(PAY).find(k=>JSON.stringify(PAY[k].r)===JSON.stringify(D.r)&&PAY[k].sink===!!D.sink)||'custom';
+ $('#ldays').innerHTML=DAYN.map((n,i)=>`<label><input type="checkbox" data-ld="${i}" ${D.lottoDays.includes(i)?'checked':''} ${i>4&&!D.weekends?'disabled':''}> ${n.slice(0,3)}</label>`).join('');
+ $('#wtNote').textContent=isCustomWt(D)?'Custom chart in use for this dice setting':'Which rolls are calm, stormy or an event';
+ $('#evList').innerHTML=EVENTS.map((e,i)=>`<label><input type="checkbox" data-e="${e.id}" ${D.ev[e.id]?'checked':''}><span><b>${i+1}. ${e.n}</b><small>${esc(e.fx)}</small></span></label>`).join('');
+ const changed=JSON.stringify(D)!==JSON.stringify(S.cfg);$('#applyNote').textContent=changed?'You have unsaved changes.':(MODE==='class'?'These options are in use.':'These are the options for your current game.');
+ $('#applyBtn').textContent=MODE==='class'?'Use these options (restarts the display)':'Start a new game with these options'}
+function matchPreset(){const s=JSON.stringify(D);return Object.keys(PRESETS).find(k=>JSON.stringify(mk(PRESETS[k].c))===s)||'custom'}
+$('#presets').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b||b.dataset.p==='custom')return;D=mk(PRESETS[b.dataset.p].c);renderSettings()});
+$('#settings').addEventListener('click',e=>{const b=e.target.closest('.seg[data-k] button');if(!b)return;D[b.parentNode.dataset.k]=+b.dataset.v;renderSettings()});
+$('#settings').addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.k){const mn=+t.min,mx=+t.max;D[t.dataset.k]=Math.max(mn,Math.min(mx,parseInt(t.value)||0))}
+ else if(t.dataset.r)D.r[t.dataset.r]=Math.max(0,Math.min(20,parseInt(t.value)||0));
+ else if(t.dataset.b)D.sink=t.checked;
+ else if(t.dataset.e)D.ev[t.dataset.e]=t.checked?1:0;
+ else if(t.dataset.ld!==undefined){const i=+t.dataset.ld;D.lottoDays=t.checked?[...new Set([...D.lottoDays,i])].sort():D.lottoDays.filter(x=>x!==i)}
+ else if(t.id==='o_pay'&&PAY[t.value]){D.r={...PAY[t.value].r};D.sink=PAY[t.value].sink}
+ renderSettings()});
+$('#editWtS').onclick=()=>{renderSettings();openWt(D,renderSettings)};
+$('#applyBtn').onclick=async()=>{const busy=MODE==='class'?S.cls.days.length||S.cls.cur:S.solo&&S.solo.rows.length&&S.solo.phase!=='end';
+ if(busy&&!await ask('Start a new game?',MODE==='class'?'This clears the ship\'s log on the display.':'Your current game will be lost.','Start new game'))return;
+ S.cfg=JSON.parse(JSON.stringify(D));S.preset=matchPreset();S.cls={days:[],cur:null};S.solo=null;save();renderAll();(window.__go?window.__go('#'+VIEWS[0][0]):(location.hash=VIEWS[0][0]))};
+
+/* ---------------- weather chart editor ---------------- */
+let wtT=null,wtAfter=null;
+function openWt(target,after){wtT=target;wtAfter=after;drawWt();$('#wtDlg').classList.add('on');$('#wtDone').focus()}
+function drawWt(){const c=wtT,ev=anyEv(c),rows=c.forecast?[1,2,3,4,5,6]:[0],lo=LO(c),hi=HI(c);
+ $('#wtSub').textContent=`Tap a square to change what that ${c.dice===2?'total':'roll'} means: calm → stormy${ev?' → event':''}. ${c.forecast?'Each row is a forecast.':'There is no forecast, so one row covers every day.'} Changes apply straight away, even mid-game.`;
+ $('#wtXkey').style.display=ev?'':'none';
+ $('#wtGrid').innerHTML=wtTable(c)}
+function wtTable(c,hl){const ev=anyEv(c),rows=c.forecast?[1,2,3,4,5,6]:[0],lo=LO(c),hi=HI(c);
+ let h=`<table><tr><th>${c.forecast?(hl!==undefined?'Fcst':'Forecast'):''}</th>${[...Array(hi-lo+1)].map((_,i)=>`<th>${i+lo}</th>`).join('')}<th>${hl!==undefined?'calm':''}</th></tr>`;
+ rows.forEach(f=>{const row=rowOf(c,f||1),{p,tot}=probs(c,f||1);
+  h+=`<tr class="${hl&&hl===f?'hl':''}"><th>${c.forecast?f:'Any day'}</th>`+[...row].map((L,i)=>{const LL=L==='X'&&!ev?'S':L;return `<td><button class="tag ${LL}" data-f="${f}" data-i="${i}" aria-label="Roll ${i+lo}: ${W[LL]}">${LL==='X'?'E':LL}</button></td>`}).join('')+`<td class="p">${hl!==undefined?'':'calm '}${p.C}/${tot}</td></tr>`});
+ return h+'</table>'}
+function wtToggle(c,f,i){const ev=anyEv(c);const row=[...rowOf(c,f||1)];const cur=row[i]==='X'&&!ev?'S':row[i];row[i]=cur==='C'?'S':cur==='S'?(ev?'X':'C'):'C';
+ c.wt=c.wt||{};const k=wtKey(c);c.wt[k]=c.wt[k]||{};if(c.forecast){for(const ff of [1,2,3,4,5,6])if(!c.wt[k][ff])c.wt[k][ff]=defRow(c,ff)}c.wt[k][c.forecast?f:0]=row.join('')}
+$('#wtGrid').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;wtToggle(wtT,+b.dataset.f,+b.dataset.i);drawWt();wtAfter&&wtAfter()});
+$('#dP').addEventListener('click',e=>{const cur=S.cls.cur;if(!cur||cur.phase!=='decide'||rolling)return;const c=C();
+ const t=e.target.closest('button[data-ti]');if(t){const i=+t.dataset.ti,ev=anyEv(c),row=[...todayRow(c,cur)];const L=row[i]==='X'&&!ev?'S':row[i];row[i]=L==='C'?'S':L==='S'?(ev?'X':'C'):'C';cur.today=row.join('');save();renderDisplay();const nb=$(`button[data-ti="${i}"]`);if(nb)nb.focus();return}
+ if(e.target.closest('#todayReset')){delete cur.today;save();renderDisplay()}});
+$('#wtReset').onclick=()=>{if(wtT.wt)delete wtT.wt[wtKey(wtT)];drawWt();wtAfter&&wtAfter()};
+$('#wtDone').onclick=()=>{$('#wtDlg').classList.remove('on')};
+function liveWtChanged(){if(S.solo&&S.solo.cfg)S.solo.cfg.wt=JSON.parse(JSON.stringify(S.cfg.wt||{}));D=null;S.preset='custom';save();
+ $('#cfgPill').textContent='Custom · '+C().days+' days';if(MODE==='class'){renderDisplay();drawPreview()}else renderSolo();renderRules()}
+
+/* ---------------- rules ---------------- */
+function rulesData(c){const steps=[];
+ steps.push(`You start with ${c.startPots} lobster pots${c.startCash?` and ${money(c.startCash)}`:' and no money'}. The game lasts ${c.days} days (Monday to ${c.weekends?'Sunday':'Friday'}${c.days>(c.weekends?7:5)?', repeating':''}).`);
+ if(c.forecast)steps.push('Each morning, roll one die for the forecast. It tells you which weather chart row to use.');
+ steps.push(`Buy new pots if you want: ${money(c.price)} each, paid from the bank${c.maxPots?` (you can own at most ${c.maxPots})`:''}.`);
+ steps.push(`Place every pot on the shore (safe, earns nothing), in the bay or out at sea${c.bayCap?`. The bay holds at most ${c.bayCap} pots`:''}.`);
+ if(c.fuel)steps.push(`If any pots go to the bay or sea, pay ${money(c.fuel)} for fuel.`);
+ steps.push(`Roll ${c.dice===2?'two dice and add them':'one die'} for the weather and look it up on the weather chart.`+(anyEv(c)?' A special event means roll one more die for the event.':''));
+ steps.push('Work out what you earned and any pots you lost, then write the day in your record.');
+ if(c.lotto)steps.push(`Lottery on ${ldText(c)}: before the weather roll, pick a number from ${LO(c)} to ${HI(c)}${c.lottoCost?` and pay ${money(c.lottoCost)} for a ticket`:''}. If the weather roll lands on your number, you win ${money(c.lottoPrize)}.`);
+ if(c.interest)steps.push(`Every Friday, after the catch, add ${c.interest}% interest to your bank (round down).`);
+ steps.push(`After the last day, sell your pots back for ${money(c.resale)} each. Your result is your money now minus your starting value (${c.startPots} pots × ${money(c.price)}${c.startCash?` + ${money(c.startCash)}`:''} = ${money(startWorth(c))}).`);
+ return steps}
+const startWorth=c=>c.startPots*c.price+c.startCash;
+function weatherTableHTML(c,hl){const rows=c.forecast?[1,2,3,4,5,6]:[0];const ev=anyEv(c);
+ return `<table><tr><th>${c.forecast?'Forecast':''}</th><th>Calm</th><th>Stormy</th>${ev?'<th>Event</th>':''}</tr>`+rows.map(f=>{const r=ranges(c,f||1);return `<tr class="${hl===f?'hl':''}"><td>${c.forecast?'<b>'+f+'</b>':'Any day'}</td><td>${r.C}</td><td>${r.S}</td>${ev?`<td>${r.X}</td>`:''}</tr>`}).join('')+'</table>'}
+function renderRules(){const c=C();
+ $('#rulesBody').innerHTML=`<h2>How to play Lobster Pots</h2><p class="lead">${esc(cfgSummary(c))}</p><div class="rg"><div><ol>${rulesData(c).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+ <h3>Ideas to add or take away</h3><ul>
+ <li><b>Simple start:</b> turn the forecast and events off for a first go, then add them back.</li>
+ <li><b>Two dice:</b> compare the chances with one die. Which forecast is riskiest now?</li>
+ <li><b>Risky sea:</b> storms sink pots at sea, so sea pots must earn more.</li>
+ <li><b>Running costs:</b> fuel each day pots go out; a bay limit forces some pots to sea.</li>
+ <li><b>Savings:</b> Friday interest rewards keeping money in the bank instead of buying pots.</li>
+ <li><b>Prediction:</b> before each roll, students write the probability of calm for that forecast.</li>
+ <li><b>Expected value:</b> work out the average £ per pot in the bay and at sea for each forecast.</li></ul></div>
+ <div><h3 style="margin-top:0">Money made and lost</h3>${ratesHTML(c)}<h3>Weather chart (${c.dice===2?'two dice added':'one die'})</h3>${weatherTableHTML(c)}${anyEv(c)?`<h3>Special events (roll one die)</h3><table>${EVENTS.map((e,i)=>`<tr${c.ev[e.id]?'':' style="opacity:.45"'}><td><b>${i+1}</b></td><td><b>${e.n}</b>${c.ev[e.id]?'':' (off — counts as calm)'}<br>${esc(e.fx)}</td></tr>`).join('')}</table>`:''}</div></div>`}
+
+/* ================= CLASS DISPLAY ================= */
+/* cls.cur = {day, f, wRoll, sRoll, w, phase:'start'|'decide'|'done'} */
+function clsDay(){return S.cls.days.length}
+function curC(){const c=C();if(!S.cls.cur&&clsDay()<c.days)S.cls.cur={day:clsDay(),f:null,dice:null,sRoll:null,w:null,ev:null,phase:c.forecast?'start':'decide'};return S.cls.cur}
+function renderDisplay(){const c=C(),cur=curC(),dayN=cur?cur.day:c.days;
+ if(!cur){$('#dDay').textContent='End of the season';$('#dDayOf').textContent=`${c.days} days played`;$('#dStrip').innerHTML=stripSVG(null);$('#dSteps').innerHTML='';$('#dDice').innerHTML='';
+  $('#dW').className='w';$('#dW').textContent='Sell your pots';$('#dP').textContent=`Sell every pot you own for ${money(c.resale)} each and add it to your bank. Profit = total − ${money(startWorth(c))} (your starting value). Then work out the profit as a percentage of ${money(startWorth(c))}.`;
+  $('#dActs').innerHTML='<button class="btn primary big" id="aNew2">Play again</button>';$('#aNew2').onclick=()=>$('#dNew').click();$('#dTimer').style.display='none';renderRef();renderLog();return}
+ $('#dDay').textContent=`Day ${dayN+1} · ${dayName(dayN,c)}`;$('#dDayOf').textContent=`of ${c.days}${isLotto(c,dayN)?' · Lottery day':''}`;
+ $('#dStrip').innerHTML=stripSVG(cur.phase==='done'?cur.w:null);
+ const steps=[...(c.forecast?[['start','Forecast']]:[]),['decide','Buy and place pots'],['done','Weather']];const idx=steps.findIndex(s=>s[0]===cur.phase);
+ $('#dSteps').innerHTML=steps.map((s,i)=>`<b class="${i===idx?'on':i<idx?'done':''}">${i+1}. ${s[1]}</b>`).join('');
+ $('#dTimer').style.display=cur.phase==='decide'?'flex':'none';
+ const W1=$('#dW'),P=$('#dP'),A=$('#dActs');
+ if(cur.phase==='start'){ if(!$('#dDice').querySelector('.rolling'))$('#dDice').innerHTML=dieSVG(0,'','#f7f6f1');W1.className='w';W1.textContent='Forecast';P.textContent='Roll the forecast die to see which row of the weather chart applies today.';A.innerHTML='<button class="btn primary big" id="aF">Roll forecast</button>';$('#aF').onclick=rollForecast}
+ else if(cur.phase==='decide'){ $('#dDice').innerHTML=c.forecast?dieSVG(cur.f,'','#f7f6f1'):'';W1.className='w';W1.textContent=c.forecast?`Forecast ${cur.f}`:'Make your decisions';
+  const tr=todayRow(c,cur),r=ranges(c,cur.f||1,tr),changed=tr!==rowOf(c,cur.f||1),ev=anyEv(c);P.innerHTML=`Buy pots and place them on the shore, in the bay or at sea. Today: calm ${r.C}, stormy ${r.S}${ev&&r.X!=='—'?`, special event ${r.X}`:''}.<div style="margin-top:10px">${chancesHTML(c,cur.f||1,tr)}</div>${isLotto(c,cur.day)?`<div class="lotto"><b>Lottery day!</b> Pick a number from ${LO(c)} to ${HI(c)} and write it in your Lottery column${c.lottoCost?` (ticket ${money(c.lottoCost)})`:''}. If the weather roll lands on it, you win ${money(c.lottoPrize)}.</div>`:''}`;
+  P.insertAdjacentHTML('beforeend',`<div class="pick"><div class="pickh">Set today's dice <span>tap a ${c.dice===2?'total':'die'} to change it</span></div><div class="tiles ${c.dice===2?'d2':''}">${[...tr].map((L,i)=>{const LL=L==='X'&&!ev?'S':L,v=i+LO(c);return `<button class="tile ${LL}" data-ti="${i}" aria-label="${v}: ${W[LL]}">${c.dice===2?`<b>${v}</b>`:dieSVG(v,'tdie')}<span>${LL==='X'?'Event':W[LL]}</span></button>`}).join('')}</div>
+  <div class="pickf"><button class="btn primary big" id="aW">Roll weather (${c.dice===2?'2 dice':'1 die'})</button>${changed?`<button class="btn ghost" id="todayReset">Back to ${c.forecast?'forecast '+cur.f+' chart':'the chart'}</button>`:''}</div></div>`);
+  A.innerHTML='';$('#aW').onclick=rollWeather}
+ else{ $('#dDice').innerHTML=(c.forecast?`<div style="text-align:center;font-size:13px;opacity:.75">${dieSVG(cur.f,'small','#f7f6f1')}<div>forecast</div></div>`:'')+cur.dice.map(v=>dieSVG(v)).join('')+(cur.sRoll?`<div style="text-align:center;font-size:13px">${dieSVG(cur.sRoll,'small','#e8533a')}<div>event</div></div>`:'');
+  const ev=cur.ev&&EVENTS.find(e=>e.id===cur.ev);const sum=cur.dice.reduce((a,b)=>a+b,0);
+  W1.className='w '+cur.w;W1.textContent=ev?ev.n:W[cur.w];
+  P.textContent=(c.dice===2?`Rolled ${cur.dice[0]} + ${cur.dice[1]} = ${sum}. `:`Rolled ${sum}. `)+explain(c,{w:cur.w,ev:cur.ev,day:cur.day,note:cur.note||''})+(isLotto(c,cur.day)?` Lottery: the winning number is ${sum}. Anyone who picked ${sum} wins ${money(c.lottoPrize)}.`:'');
+  A.innerHTML=`<button class="btn primary big" id="aN">${cur.day+1>=c.days?'Finish the season':'Next day'}</button>`;$('#aN').onclick=nextDay}
+ renderRef();renderLog()}
+function renderRef(){const c=C(),cur=S.cls.cur;
+ $('#dRef').innerHTML=`<h3>Money made and lost</h3>${ratesHTML(c)}<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:16px"><h3 style="margin:0">Weather chart${c.dice===2?' (two dice added)':''}${isCustomWt(c)?' · custom':''}</h3></div><div style="height:8px"></div>${weatherTableHTML(c,cur&&c.forecast&&cur.f?cur.f:-1)}`+(anyEv(c)?`<h3>Special events</h3><div class="ev">${EVENTS.filter(e=>c.ev[e.id]).map(e=>`<div class="${cur&&cur.ev===e.id?'hl':''}"><b>${EVENTS.indexOf(e)+1}</b><span><b>${e.n}:</b> ${esc(e.fx)}</span></div>`).join('')}</div>`:'')}
+function renderLog(){const c=C(),rows=S.cls.days;
+ if(!rows.length){$('#dLog').innerHTML='<div class="empty">No days played yet.</div>';return}
+ $('#dLog').innerHTML=`<table><tr><th>Day</th>${c.forecast?'<th>Forecast</th>':''}<th>Weather roll</th><th>Weather</th><th>Event roll</th>${c.lotto?'<th>Lottery</th>':''}</tr>`+rows.map((r,i)=>`<tr><td>${i+1}. ${dayName(i,c)}</td>${c.forecast?`<td>${r.f}</td>`:''}<td>${r.dice.join(' + ')}${r.dice.length>1?' = '+r.dice.reduce((a,b)=>a+b,0):''}</td><td><span class="tag ${r.w}">${r.ev?EVENTS.find(e=>e.id===r.ev).n:W[r.w]}</span></td><td>${r.sRoll||''}</td>${c.lotto?`<td>${isLotto(c,i)?'wins on '+r.dice.reduce((a,b)=>a+b,0):''}</td>`:''}</tr>`).join('')+'</table>'}
+let rolling=false;
+const todayRow=(c,cur)=>cur.today&&cur.today.length===HI(c)-LO(c)+1?cur.today:rowOf(c,cur.f||1);
+async function rollForecast(){if(rolling)return;rolling=true;$('#aF').disabled=true;const [f]=await rollInto($('#dDice'),1,'#f7f6f1');const cur=curC();cur.f=f;cur.phase='decide';save();rolling=false;renderDisplay()}
+async function rollWeather(){if(rolling)return;rolling=true;stopTimer();const c=C(),cur=curC();$('#aW').disabled=true;$('#dW').textContent='Rolling…';$('#dP').textContent='';
+ const dice=await rollInto($('#dDice'),c.dice);const sum=dice.reduce((a,b)=>a+b,0);const tr=todayRow(c,cur);cur.today=tr;let w=weatherOf(c,cur.f||1,sum,tr),ev=null,sRoll=null,note='';
+ if(w==='X'){$('#dW').className='w X';$('#dW').textContent='Special event!';$('#dP').textContent='Roll for the event…';await wait(700);const box=document.createElement('div');box.className='dice';$('#dDice').append(box);
+  [sRoll]=await rollInto(box,1,'#e8533a');const e=EVENTS[sRoll-1];if(c.ev[e.id])ev=e.id;else{w='C';note=`${e.n} is not in play, so it is calm.`}}
+ Object.assign(cur,{dice,sRoll,w,ev,note,phase:'done'});save();rolling=false;renderDisplay()}
+function nextDay(){const cur=S.cls.cur;S.cls.days.push({f:cur.f,dice:cur.dice,sRoll:cur.sRoll,w:cur.w,ev:cur.ev,today:cur.today});S.cls.cur=null;save();renderDisplay()}
+$('#dUndo').onclick=()=>{if(rolling)return;const cur=S.cls.cur,c=C();
+ if(cur&&cur.phase==='done'){Object.assign(cur,{dice:null,sRoll:null,w:null,ev:null,phase:'decide'})}
+ else if(cur&&cur.phase==='decide'&&c.forecast){cur.f=null;cur.phase='start'}
+ else if(S.cls.days.length){const r=S.cls.days.pop();S.cls.cur={day:S.cls.days.length,f:r.f,dice:r.dice,sRoll:r.sRoll,w:r.w,ev:r.ev,phase:'done'}}
+ save();renderDisplay()};
+$('#dNew').onclick=async()=>{if(rolling)return;if((S.cls.days.length||(S.cls.cur&&S.cls.cur.phase!=='start'))&&!await ask('Start a new game?',"This clears the ship's log.",'New game'))return;S.cls={days:[],cur:null};save();renderDisplay()};
+let tInt=null;function stopTimer(){clearInterval(tInt);tInt=null;$('#tT').textContent='';$('#tGo').textContent='Start'}
+$('#tGo').onclick=()=>{if(tInt){stopTimer();return}let s=+$('#tSel').value;if(!s)return;$('#tGo').textContent='Stop';$('#tT').textContent=s;tInt=setInterval(()=>{s--;$('#tT').textContent=s>0?s:'Time!';if(s<=0){clearInterval(tInt);tInt=null;$('#tGo').textContent='Start'}},1000)};
+
+/* ================= SOLO ================= */
+function newSolo(){const c=C();S.solo={cfg:JSON.parse(JSON.stringify(c)),st:{day:0,cash:c.startCash,pots:c.startPots,hike:false,f:null},rows:[],phase:c.forecast?'forecast':'decide',dec:{buy:0,shore:c.startPots,bay:0,sea:0,lotto:null},last:null};save()}
+function renderSolo(){if(!S.solo)newSolo();const G=S.solo,c=G.cfg,st=G.st;
+ const hide=G.phase==='check'&&G.last;$('#sCash').textContent=hide?'£?':money(st.cash);$('#sPots').textContent=hide?G.last.midPots:st.pots;$('#sDay').textContent=G.phase==='end'?'Done':`${Math.min(((G.phase==='check'||G.phase==='result')&&G.last?G.last.day:st.day)+1,c.days)}/${c.days}`;
+ $('#sRates').innerHTML=ratesHTML(c);
+ const dn=(G.phase==='check'||G.phase==='result')&&G.last?G.last.day:st.day;const m=$('#sMain'),head=`<div class="shead"><h2>${G.phase==='end'?'End of the season':`Day ${dn+1} · ${dayName(dn,c)}`}</h2><span>${esc(cfgSummary(c))}</span></div>`;
+ if(G.phase==='forecast'){$('#sStrip').innerHTML=stripSVG(null,{shore:st.pots,bay:0,sea:0});
+  m.innerHTML=head+`<p class="lead" style="margin-top:10px">Roll the forecast die. It tells you which row of the weather chart applies today.</p><div class="dice" id="sDice">${dieSVG(0)}</div><div style="text-align:center;margin-top:10px"><button class="btn primary big" id="sRollF">Roll forecast</button></div><div class="sec"><h3>Weather chart</h3><div class="ledger">${weatherTableHTML(c)}</div></div>`;
+  $('#sRollF').onclick=async()=>{$('#sRollF').disabled=true;const [f]=await rollInto($('#sDice'),1);st.f=f;G.phase='decide';save();await wait(350);renderSolo()}}
+ else if(G.phase==='decide')renderDecide(m,head);
+ else if(G.phase==='check')renderCheck(m,head);
+ else if(G.phase==='result')renderResult(m,head);
+ else renderEnd(m,head);
+ renderSoloLog()}
+function renderDecide(m,head){const G=S.solo,c=G.cfg,st=G.st,d=G.dec;const price=c.price*(st.hike?2:1);
+ const maxBuy=Math.max(0,Math.min(Math.floor((st.cash)/price),c.maxPots?c.maxPots-st.pots:999));
+ const f=st.f||1,r=ranges(c,f),{p,tot}=probs(c,f);
+ let hint='';if(c.hints){const pc=p.C/(p.C+p.S||1),ps=1-pc;const eb=(pc*c.r.bayC+ps*c.r.bayS),es=(pc*c.r.seaC+ps*(c.sink?c.r.seaS-c.price:c.r.seaS));
+  hint=`<div class="note">Ignoring special events, one pot is expected to earn about <b>£${eb.toFixed(2)}</b> in the bay and <b>${es<0?'−':''}£${Math.abs(es).toFixed(2)}</b> at sea today${c.sink?' (counting a sunk pot as a loss of its price)':''}.</div>`}
+ m.innerHTML=head+`${c.forecast?`<div style="display:flex;gap:16px;align-items:center;margin-top:12px">${dieSVG(st.f,'small')}<div><b>Forecast ${st.f}</b><br><span style="color:var(--mute)">Calm ${r.C} · Stormy ${r.S}${anyEv(c)&&r.X!=='—'?` · Event ${r.X}`:''}</span></div></div>`:`<p style="color:var(--mute);margin:12px 0 0">Weather roll: calm ${r.C} · stormy ${r.S}${anyEv(c)&&r.X!=='—'?` · event ${r.X}`:''}</p>`}
+ ${c.hints?`<div style="margin-top:12px">${chancesHTML(c,f)}</div>`:''}${hint}
+ <div class="sec"><h3>1. Buy pots</h3><div class="qty"><div class="nm"><b>New pots</b><small>${money(price)} each${st.hike?' (price hike!)':''} · you can afford ${maxBuy}</small></div>${spin('buy',d.buy,0,maxBuy)}</div></div>
+ <div class="sec"><h3>2. Place your ${st.pots+d.buy} pots</h3>
+  <div class="qty"><div class="nm"><b>Shore</b><small>Safe, earns nothing</small></div><div style="font-family:Fraunces,serif;font-weight:800;font-size:26px;padding-right:56px" id="shoreN">${d.shore}</div></div>
+  <div class="qty"><div class="nm"><b>Bay</b><small>Calm ${money(c.r.bayC)} · stormy ${money(c.r.bayS)}${c.bayCap?` · max ${c.bayCap}`:''}</small></div>${spin('bay',d.bay,0,c.bayCap?Math.min(c.bayCap,st.pots+d.buy):st.pots+d.buy)}</div>
+  <div class="qty"><div class="nm"><b>Sea</b><small>Calm ${money(c.r.seaC)} · stormy ${money(c.r.seaS)}${c.sink?', pots sink':''}</small></div>${spin('sea',d.sea,0,st.pots+d.buy)}</div></div>
+ ${isLotto(c,st.day)?`<div class="sec"><h3>3. Lottery day</h3><div class="qty"><div class="nm"><b>Your lucky number</b><small>If the weather roll lands on it you win ${money(c.lottoPrize)}${c.lottoCost?` · ticket ${money(c.lottoCost)}`:''}</small></div><select id="lotSel" aria-label="Lottery number" style="min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;font-size:16px"><option value="">${c.lottoCost?'Not playing':'Choose…'}</option>${[...Array(HI(c)-LO(c)+1)].map((_,i)=>`<option value="${i+LO(c)}" ${d.lotto===i+LO(c)?'selected':''}>${i+LO(c)}</option>`).join('')}</select></div><div id="lotNote"></div></div>`:''}
+ <div id="dNote"></div><div style="margin-top:16px"><button class="btn primary big" id="sSail" style="width:100%">Set sail and roll the weather</button></div>`;
+ m.querySelectorAll('.spin').forEach(sp=>{const k=sp.dataset.k,inp=sp.querySelector('input');const set=v=>{setDec(k,v)};sp.querySelector('[data-a=m]').onclick=()=>set(+inp.value-1);sp.querySelector('[data-a=p]').onclick=()=>set(+inp.value+1);inp.onchange=()=>set(parseInt(inp.value)||0)});
+ if($('#lotSel'))$('#lotSel').onchange=()=>{const v=$('#lotSel').value;d.lotto=v===''?null:+v;save();checkDecide()};
+ $('#sSail').onclick=sail;checkDecide();$('#sStrip').innerHTML=stripSVG(null,{shore:d.shore,bay:d.bay,sea:d.sea})}
+const spin=(k,v,mn,mx)=>`<div class="spin" data-k="${k}"><button data-a="m" aria-label="Fewer">−</button><input type="number" inputmode="numeric" value="${v}" min="${mn}" max="${mx}" aria-label="${k}"><button data-a="p" aria-label="More">+</button></div>`;
+function setDec(k,v){const G=S.solo,c=G.cfg,st=G.st,d=G.dec;const price=c.price*(st.hike?2:1);
+ const maxBuy=Math.max(0,Math.min(Math.floor(st.cash/price),c.maxPots?c.maxPots-st.pots:999));const tot=()=>st.pots+d.buy;
+ if(k==='buy'){d.buy=Math.max(0,Math.min(maxBuy,v))}
+ if(k==='bay'){d.bay=Math.max(0,Math.min(c.bayCap||999,tot()-d.sea,v))}
+ if(k==='sea'){d.sea=Math.max(0,Math.min(tot()-d.bay,v))}
+ if(d.bay+d.sea>tot()){d.sea=Math.max(0,tot()-d.bay)}
+ d.shore=tot()-d.bay-d.sea;save();
+ const m=$('#sMain');m.querySelector('.spin[data-k=buy] input').value=d.buy;m.querySelector('.spin[data-k=bay] input').value=d.bay;m.querySelector('.spin[data-k=sea] input').value=d.sea;$('#shoreN').textContent=d.shore;
+ [...m.querySelectorAll('.sec h3')].forEach(h=>{if(h.textContent.startsWith('2.'))h.textContent=`2. Place your ${tot()} pots`});
+ m.querySelector('.spin[data-k=bay] input').max=c.bayCap?Math.min(c.bayCap,tot()):tot();
+ $('#sStrip').innerHTML=stripSVG(null,{shore:d.shore,bay:d.bay,sea:d.sea});checkDecide()}
+function checkDecide(){const G=S.solo,c=G.cfg,st=G.st,d=G.dec;const price=c.price*(st.hike?2:1),cost=d.buy*price,fuel=d.bay+d.sea>0?c.fuel:0;const tk=isLotto(c,st.day)&&d.lotto!=null?c.lottoCost:0;const left=st.cash-cost-fuel-tk;
+ if($('#lotNote')){$('#lotNote').innerHTML=d.lotto!=null&&c.hints?`<div class="note">Chance the roll is ${d.lotto}: <b>${waysOf(c,d.lotto)}/${c.dice===2?36:6}</b></div>`:''}
+ const n=$('#dNote');let bad='';if(left<0)bad=`You can't afford that: pots ${money(cost)} + fuel ${money(fuel)}${tk?` + ticket ${money(tk)}`:''} is more than your ${money(st.cash)}.`;
+ n.innerHTML=`<div class="note ${bad?'bad':''}">${bad||`Pots ${money(cost)}${c.fuel?` · fuel ${money(fuel)}`:''}${tk?` · ticket ${money(tk)}`:''} · bank after buying: <b>${money(left)}</b>`}</div>`;$('#sSail').disabled=!!bad}
+async function sail(){const G=S.solo,c=G.cfg;$('#sSail').disabled=true;const m=$('#sMain');
+ m.insertAdjacentHTML('beforeend','<div class="dice" id="sRoll" style="margin-top:16px"></div>');const dice=await rollInto($('#sRoll'),c.dice);const sum=dice.reduce((a,b)=>a+b,0);
+ let sRoll=null;if(weatherOf(c,G.st.f||1,sum)==='X'){m.insertAdjacentHTML('beforeend','<p style="text-align:center;font-weight:700;color:var(--coral)">Special event! Rolling for it…</p><div class="dice" id="sRoll2"></div>');await wait(500);[sRoll]=await rollInto($('#sRoll2'),1,'#e8533a')}
+ await wait(400);const {row,next}=resolve(c,G.st,G.dec,sum,sRoll);row.dice=dice;G.rows.push(row);G.last=row;G.st=next;G.phase=c.check?'check':'result';row.tries=0;save();renderSolo()}
+function renderCheck(m,head){const G=S.solo,c=G.cfg,r=G.last,ev=r.ev&&EVENTS.find(e=>e.id===r.ev);const sum=r.dice.reduce((a,b)=>a+b,0);
+ $('#sStrip').innerHTML=stripSVG(r.w,{shore:r.shore,bay:r.bay,sea:r.sea});
+ const facts=[['Bank at start of day',money(r.startCash)]];if(r.cost)facts.push([`Bought ${r.buy} pot${r.buy>1?'s':''}`,'−'+money(r.cost)]);if(r.fuel)facts.push(['Fuel','−'+money(r.fuel)]);if(r.ticket)facts.push(['Lottery ticket','−'+money(r.ticket)]);
+ const calm=r.w==='C'||(ev&&['thief','rare','raid','hike'].includes(ev.id)),dbl=ev&&ev.id==='rare'?', then doubled':'';
+ const bayR=calm?c.r.bayC:(r.w==='S'||(ev&&ev.id==='gale'))?c.r.bayS:0,seaR=calm?c.r.seaC:r.w==='S'?c.r.seaS:0;
+ const shoreTxt=`${r.shore} × £0`+(ev&&ev.id==='thief'&&r.shore?' (stolen!)':'');
+ const bayTxt=ev&&ev.id==='severe'?`${r.bay} (all destroyed)`:ev&&ev.id==='gale'?`${r.bay}: half destroyed, the rest × ${money(bayR)}`:`${r.bay} × ${money(bayR)} each${dbl}`;
+ const seaTxt=ev&&(ev.id==='severe'||ev.id==='gale')?`${r.sea} (all destroyed)`:`${r.sea} × ${money(seaR)} each${dbl}`+(r.w==='S'&&c.sink&&r.sea?' (and they sink)':'');
+ facts.push(['Pots on the shore',shoreTxt],['Pots in the bay',bayTxt],['Pots at sea',seaTxt]);
+ if(ev&&ev.id==='raid')facts.push(['Bank raid','bank emptied before the catch']);
+ if(r.lotto!=null)facts.push([`Lottery number (prize ${money(c.lottoPrize)} if it matches the roll)`,String(r.lotto)]);
+ if(c.interest>0&&wd(r.day,c)===4)facts.push(['Friday interest',`+${c.interest}% (round down)`]);
+ const rules=explain(c,r);
+ m.innerHTML=head+`<div class="dice" style="margin-top:12px">${r.dice.map(v=>dieSVG(v,'small')).join('')}${r.sRoll?dieSVG(r.sRoll,'small','#e8533a'):''}</div>
+ <p style="text-align:center;color:var(--mute);margin:4px 0 0">${c.dice===2?`${r.dice[0]} + ${r.dice[1]} = ${sum}`:`Rolled ${sum}`}${c.forecast?` with forecast ${r.f}`:''}</p>
+ <div class="headline ${r.w}" style="text-align:center">${ev?ev.n:W[r.w]}</div><div class="evcard">${esc(rules)}</div>
+ <div class="sec"><h3>Work out your bank at the end of today</h3><div class="res">${facts.map(([a,b])=>`<div><span>${esc(a)}</span><b>${b}</b></div>`).join('')}</div>
+ <div style="display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap"><label for="ansIn" style="font-weight:600">End-of-day bank £</label><input id="ansIn" type="number" inputmode="numeric" style="width:120px;height:52px;border:2px solid var(--line);border-radius:10px;font-size:22px;font-weight:700;text-align:center;background:var(--bg)"><button class="btn primary big" id="ansGo">Check</button></div>
+ <div id="ansMsg" aria-live="polite"></div>${c.bonus?`<p style="color:var(--mute);font-size:14px;margin:8px 0 0">Right first time earns a ${money(c.bonus)} bonus.</p>`:''}</div>`;
+ const inp=$('#ansIn');inp.focus();inp.onkeydown=e=>{if(e.key==='Enter')$('#ansGo').click()};
+ $('#ansGo').onclick=()=>{if(inp.value.trim()==='')return;const v=parseInt(inp.value,10);r.tries=(r.tries||0)+1;if(r.tries===1)r.answer=v;
+  if(v===r.endCash){r.right=true;if(r.tries===1&&c.bonus){r.bonus=c.bonus;r.endCash+=c.bonus;G.st.cash+=c.bonus}G.phase='result';save();renderSolo();return}
+  r.right=false;save();
+  $('#ansMsg').innerHTML=`<div class="note bad">Not quite — ${money(v)} isn't right.${r.tries===1&&c.bonus?' No bonus this time, but have another go.':' Have another go.'} ${r.tries>=2?'<button class="btn" id="ansShow" style="margin-left:6px">Show me the working</button>':''}</div>`;
+  if($('#ansShow'))$('#ansShow').onclick=()=>{G.phase='result';save();renderSolo()};inp.select()}}
+function renderResult(m,head){const G=S.solo,c=G.cfg,r=G.last,ev=r.ev&&EVENTS.find(e=>e.id===r.ev);
+ $('#sStrip').innerHTML=stripSVG(r.w,{shore:r.shore-(r.ev==='thief'?r.lost:0),bay:r.ev==='severe'?0:r.ev==='gale'?r.bay-Math.floor(r.bay/2):r.bay,sea:(r.ev==='gale'||r.ev==='severe'||(r.w==='S'&&c.sink))?0:r.sea});
+ const sum=r.dice.reduce((a,b)=>a+b,0),lines=[];
+ lines.push([`Bank at start of day`,money(r.startCash)]);if(r.cost)lines.push([`Bought ${r.buy} pot${r.buy>1?'s':''}`,'−'+money(r.cost)]);if(r.fuel)lines.push(['Fuel','−'+money(r.fuel)]);
+ if(r.stolen)lines.push(['Bank raid','−'+money(r.stolen)]);
+ const rb=r.bay?Math.round(r.eb/Math.max(1,r.ev==='gale'?r.bay-Math.floor(r.bay/2):r.bay)):0;
+ lines.push([`Bay: ${r.ev==='gale'?r.bay-Math.floor(r.bay/2):r.ev==='severe'?0:r.bay} pots${r.eb?` × ${money(r.ev==='rare'?rb/1:rb)}`:''}`,'+'+money(r.eb)]);
+ lines.push([`Sea: ${(r.ev==='gale'||r.ev==='severe')?0:r.sea} pots${r.es?` × ${money(r.es/r.sea)}`:''}`,'+'+money(r.es)]);
+ if(r.ticket)lines.push(['Lottery ticket','−'+money(r.ticket)]);
+ if(r.lotto!=null)lines.push([`Lottery: you picked ${r.lotto}, the roll was ${sum}`,r.prize?'+'+money(r.prize):'£0']);
+ if(r.int)lines.push([`Friday interest ${c.interest}%`,'+'+money(r.int)]);
+ if(c.check)lines.push(r.bonus?['Right first time: bonus','+'+money(r.bonus)]:r.right?[`Right on try ${r.tries}`,'✓']:['Your first answer',r.answer!=null?money(r.answer):'—']);
+ lines.push(['Bank at end of day',money(r.endCash)]);
+ m.innerHTML=head+`<div class="dice" style="margin-top:12px">${r.dice.map(v=>dieSVG(v,'small')).join('')}${r.sRoll?dieSVG(r.sRoll,'small','#e8533a'):''}</div>
+ <p style="text-align:center;color:var(--mute);margin:4px 0 0">${c.dice===2?`${r.dice[0]} + ${r.dice[1]} = ${sum}`:`Rolled ${sum}`}${c.forecast?` with forecast ${r.f}`:''}</p>
+ <div class="headline ${r.w}" style="text-align:center">${ev?ev.n:W[r.w]}</div>${ev?`<div class="evcard">${esc(ev.fx)}</div>`:''}${r.note?`<div class="note">${esc(r.note)}</div>`:''}
+ <div class="res">${lines.map(([a,b])=>`<div><span>${esc(a)}</span><b>${b}</b></div>`).join('')}${r.lost?`<div><span>Pots lost</span><b>−${r.lost}</b></div>`:''}<div><span>Pots you own now</span><b>${r.endPots}</b></div></div>
+ <div style="margin-top:16px"><button class="btn primary big" id="sNext" style="width:100%">${G.st.day>=c.days?'Sell pots and see my result':'Next day'}</button></div>`;
+ $('#sNext').onclick=()=>{if(G.st.day>=c.days){G.phase='end'}else{G.phase=c.forecast?'forecast':'decide';const p=G.st.pots;const l=G.last;let bay=Math.min(l.bay,p,c.bayCap||999),sea=Math.min(l.sea,p-bay);G.dec={buy:0,bay,sea,shore:p-bay-sea,lotto:null}}save();renderSolo();scrollTo({top:0,behavior:reduce()?'auto':'smooth'})}}
+function renderEnd(m,head){const G=S.solo,c=G.cfg,st=G.st;const sale=st.pots*c.resale,tot=st.cash+sale,sw=startWorth(c),pr=tot-sw,pct=sw?pr/sw*100:0;
+ $('#sStrip').innerHTML=stripSVG('C',{shore:st.pots,bay:0,sea:0});
+ let best=null;try{best=JSON.parse(localStorage.getItem(KEY+'-best')||'null')}catch(e){}const key=JSON.stringify(c);const isBest=!best||best.k!==key||pct>best.p;if(isBest){best={k:key,p:pct};try{localStorage.setItem(KEY+'-best',JSON.stringify(best))}catch(e){}}
+ m.innerHTML=head+`<div class="res" style="margin-top:14px"><div><span>Money in the bank</span><b>${money(st.cash)}</b></div><div><span>Sell ${st.pots} pots × ${money(c.resale)}</span><b>+${money(sale)}</b></div><div><span><b>Total</b></span><b>${money(tot)}</b></div><div><span>Starting value</span><b>${money(sw)}</b></div></div>
+ <div style="display:flex;gap:20px;align-items:end;flex-wrap:wrap;margin-top:16px"><div><div style="color:var(--mute)">${pr>=0?'Profit':'Loss'}</div><div class="big-result" style="color:${pr>=0?'#1b7a62':'var(--coral)'}">${money(Math.abs(pr))}</div></div><div><div style="color:var(--mute)">As a percentage</div><div class="big-result">${pr<0?'−':''}${Math.abs(pct).toFixed(1)}%</div></div></div>
+ <p style="color:var(--mute)">${esc(`${money(Math.abs(pr))} ÷ ${money(sw)} × 100 = ${Math.abs(pct).toFixed(1)}%`)}${isBest?' · Your best result with these options so far!':` · Your best with these options: ${best.p.toFixed(1)}%`}</p>
+ ${c.check?`<div class="note">Right first time on <b>${G.rows.filter(r=>r.bonus||r.right&&r.tries===1).length} of ${G.rows.length}</b> days${c.bonus?` · bonuses earned <b>${money(G.rows.reduce((a,r)=>a+(r.bonus||0),0))}</b>`:''}.</div>`:''}<div class="chart" id="sChart"></div><p style="font-size:13px;color:var(--mute);margin:4px 0 0">Bank (coral) and total worth if you sold every pot (teal), at the end of each day.</p>
+ <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="btn primary big" id="sAgain">Play again</button><a class="btn" href="#settings" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">Change options</a></div>`;
+ $('#sAgain').onclick=()=>{newSolo();renderSolo()};drawChart()}
+let ro=null;function drawChart(){const s=$('#sChart');if(!s)return;const G=S.solo,c=G.cfg;const draw=()=>{const Wd=s.clientWidth,H=s.clientHeight;if(!Wd)return;
+ const pts=[{cash:c.startCash,worth:startWorth(c)},...G.rows.map(r=>({cash:r.endCash,worth:r.endCash+r.endPots*c.resale}))];
+ const mx=Math.max(10,...pts.map(p=>Math.max(p.cash,p.worth))),mn=Math.min(0,...pts.map(p=>p.cash));const L=44,R=12,T=10,B=26;
+ const x=i=>L+(Wd-L-R)*i/(pts.length-1),y=v=>T+(H-T-B)*(1-(v-mn)/(mx-mn));
+ const line=(k,col)=>`<path d="${pts.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(p[k]).toFixed(1)).join('')}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>`+pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p[k])}" r="3" fill="${col}"/>`).join('');
+ const ticks=[0,.25,.5,.75,1].map(t=>Math.round(mn+(mx-mn)*t));
+ s.innerHTML=`<svg>${ticks.map(v=>`<line x1="${L}" x2="${Wd-R}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".12"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">£${v}</text>`).join('')}
+ ${pts.map((p,i)=>Wd<520&&i%2?'':`<text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".6">${i===0?'Start':i}</text>`).join('')}${line('worth','#1f8a8a')}${line('cash','#e8533a')}</svg>`};
+ if(ro)ro.disconnect();ro=new ResizeObserver(draw);ro.observe(s);draw()}
+function renderSoloLog(){const G=S.solo,c=G.cfg;const rows=G.phase==='check'?G.rows.slice(0,-1):G.rows;if(!rows.length){$('#sLog').innerHTML='<div class="empty">Each day will be written here once you set sail.</div>';return}
+ $('#sLog').innerHTML=`<table><tr><th>Day</th>${c.forecast?'<th>Forecast</th>':''}<th>Start bank</th><th>Start pots</th><th>Bought</th><th>Cost</th>${c.fuel?'<th>Fuel</th>':''}<th>Shore</th><th>Bay</th><th>Sea</th><th>Roll</th><th>Weather</th><th>Lost</th><th>Bay £</th><th>Sea £</th>${c.interest?'<th>Interest</th>':''}${c.lotto?'<th>Lottery</th>':''}${c.check?'<th>Bonus</th>':''}<th>End bank</th><th>End pots</th></tr>`+
+ rows.map((r,i)=>`<tr><td>${i+1}. ${dayName(i,c).slice(0,3)}</td>${c.forecast?`<td>${r.f}</td>`:''}<td>${money(r.startCash)}</td><td>${r.startPots}</td><td>${r.buy||''}</td><td>${r.cost?money(r.cost):''}</td>${c.fuel?`<td>${r.fuel?money(r.fuel):''}</td>`:''}<td>${r.shore}</td><td>${r.bay}</td><td>${r.sea}</td><td>${r.dice.reduce((a,b)=>a+b,0)}${r.sRoll?' / '+r.sRoll:''}</td><td><span class="tag ${r.w}">${r.ev?EVENTS.find(e=>e.id===r.ev).n:W[r.w]}</span></td><td>${r.lost||''}</td><td>${money(r.eb)}</td><td>${money(r.es)}</td>${c.interest?`<td>${r.int?money(r.int):''}</td>`:''}${c.lotto?`<td>${r.lotto!=null?r.lotto+(r.prize?' ✓ +'+money(r.prize):''):''}</td>`:''}${c.check?`<td>${r.bonus?'✓ '+money(r.bonus):r.right===false?'✗':''}</td>`:''}<td><b>${money(r.endCash)}</b></td><td>${r.endPots}</td></tr>`).join('')+'</table>'}
+$('#sRestart').onclick=async()=>{if(S.solo&&S.solo.rows.length&&S.solo.phase!=='end'&&!await ask('Start again?','Your current game will be lost.','Start again'))return;newSolo();renderSolo()};
+
+/* ================= PRINT (PDF + preview) ================= */
+const K={ink:'#0f2226',sea:'#0b3a43',mute:'#5b6b6e',line:'#9fb0b2',soft:'#eaf0ef',coral:'#c8452f'};
+function wrapT(A,t,w,size,bold){const out=[];let l='';for(const wd of t.split(' ')){const s=l?l+' '+wd:wd;if(A.tw(s,size,bold)>w&&l){out.push(l);l=wd}else l=s}if(l)out.push(l);return out}
+function sheetCols(c){const g=[];const add=(grp,h,w,k)=>g.push({grp,h,w,k});
+ add('','Day',22,'day');if(c.forecast)add('','Forecast',15,'f');
+ add('Start of day','Bank £',16,'sb');add('Start of day','Pots',12,'sp');
+ add('Buy pots','Pots',12);add('Buy pots','Cost £',14);if(c.fuel)add('Buy pots','Fuel £',13);
+ add('After buying','Bank £',16);add('After buying','Pots',12);
+ add('Place pots','Shore',13);add('Place pots','Bay',13);add('Place pots','Sea',13);
+ add('Weather','Roll',13);add('Weather','Calm/Stormy/Event',27);
+ add('Pots','Lost',12);add('Money earned','Bay £',14);add('Money earned','Sea £',14);if(c.interest)add('Money earned','Interest £',15);
+ if(c.lotto){add('Lottery','Pick',11,'lot');if(c.lottoCost)add('Lottery','Ticket £',13,'lot');add('Lottery','Won £',13,'lot')}
+ add('End of day','Bank £',17);add('End of day','Pots',12);
+ const tw=g.reduce((a,b)=>a+b.w,0),sc=277/tw;g.forEach(x=>x.w*=sc);return g}
+function drawSheet(A,c,o){const M=10;
+ A.text('Lobster Pots',M,19,{size:22,font:'serif',bold:true,color:K.sea});
+ wrapT(A,cfgSummary(c)+` · pots ${money(c.price)} each`,82,7.6,false).slice(0,2).forEach((l,i)=>A.text(l,M,24.6+i*3.4,{size:7.6,color:K.mute}));
+ A.text('Name',96,15,{size:9,bold:true});A.line(107,15.6,172,15.6,{lw:.3});A.text('Class',96,23,{size:9,bold:true});A.line(107,23.6,150,23.6,{lw:.3});A.text(`Sheet ${o.no}`,172,23,{size:7.5,color:K.mute,align:'right'});
+ /* end of season box */
+ A.rect(180,7,107,20,{stroke:K.sea,lw:.5,fill:'#f2f7f6'});A.text('End of season',182.5,11.6,{size:8.5,bold:true,color:K.sea});
+ A.text(`Bank £______  +  ______ pots × ${money(c.resale)} = £______`,182.5,17.2,{size:8,color:K.ink});
+ A.text(`Profit/loss: £______ − ${money(startWorth(c))} = £______   = ______ %`,182.5,23.6,{size:8,color:K.ink});
+ const cols=sheetCols(c);let x=M;const top=31,gh=5,hh=5.5;const rows=c.days;
+ const avail=210-10-top-gh-hh-(anyEv(c)?46:40);const rh=Math.min(9,avail/rows);
+ /* group headers */
+ let i=0;while(i<cols.length){let j=i,w=0;while(j<cols.length&&cols[j].grp===cols[i].grp){w+=cols[j].w;j++}
+  if(cols[i].grp){A.rect(x,top,w,gh,{fill:K.sea});A.text(cols[i].grp,x+w/2,top+3.6,{size:7.2,bold:true,color:'#ffffff',align:'center'})}x+=w;i=j}
+ x=M;cols.forEach(cl=>{A.rect(x,top+gh,cl.w,hh,{fill:K.soft});A.text(cl.h,x+cl.w/2,top+gh+3.9,{size:6.6,bold:true,color:K.ink,align:'center'});x+=cl.w});
+ const y0=top+gh+hh;
+ const cx=[];{let q=M;cols.forEach(cl=>{cx.push(q);q+=cl.w})}
+ for(let r=0;r<rows;r++){const yy=y0+r*rh;if(c.weekends?wd(r,c)>=5:wd(r,c)===4)A.rect(M,yy,277,rh,{fill:'#f3f7f6'});
+  if(c.lotto&&!isLotto(c,r))cols.forEach((cl,k)=>{if(cl.k==='lot')A.rect(cx[k],yy,cl.w,rh,{fill:'#d9e0df'})});
+  A.text(`${r+1}  ${dayName(r,c)}`,M+1.5,yy+rh/2+1.2,{size:7.4,color:K.ink});
+  if(r===0&&o.prefill){const sb=cols.findIndex(q=>q.k==='sb');let xx=M+cols.slice(0,sb).reduce((a,b)=>a+b.w,0);A.text(money(c.startCash),xx+cols[sb].w/2,yy+rh/2+1.3,{size:8,bold:true,align:'center',color:K.sea});A.text(String(c.startPots),xx+cols[sb].w+cols[sb+1].w/2,yy+rh/2+1.3,{size:8,bold:true,align:'center',color:K.sea})}
+  A.line(M,yy+rh,M+277,yy+rh,{color:K.line,lw:.2})}
+ x=M;cols.forEach((cl,k)=>{if(k)A.line(x,top+(cl.grp&&cols[k-1].grp===cl.grp?gh:0),x,y0+rows*rh,{color:K.line,lw:.2});x+=cl.w});
+ A.rect(M,top,277,gh+hh+rows*rh,{stroke:K.sea,lw:.5});
+ /* reference blocks */
+ const by=y0+rows*rh+5;
+ A.text('Money made and lost (£ per pot)',M,by+3,{size:8.5,bold:true,color:K.sea});
+ const rt=[['','Calm','Stormy'],['Shore','£0','£0'],['Bay',money(c.r.bayC),money(c.r.bayS)],['Sea',money(c.r.seaC),money(c.r.seaS)+(c.sink?' + sinks':'')]];
+ rt.forEach((rw,ri)=>{rw.forEach((v,ci)=>A.text(v,M+[0,16,32][ci],by+8.5+ri*4.6,{size:7.6,bold:ri===0||ci===0,color:K.ink}))});
+ const extras=[c.fuel?`Fuel ${money(c.fuel)} on days pots go out.`:'',c.interest?`Fridays: +${c.interest}% interest.`:'',c.bayCap?`Bay holds ${c.bayCap} pots.`:'',c.maxPots?`Own at most ${c.maxPots} pots.`:'',c.lotto?`Lottery (${ldText(c)}): pick ${LO(c)}-${HI(c)}; match the roll to win ${money(c.lottoPrize)}${c.lottoCost?`, ticket ${money(c.lottoCost)}`:''}.`:''].filter(Boolean);
+ extras.forEach((t,k)=>A.text(t,M,by+28+k*3.8,{size:7,color:K.mute}));
+ const wx=M+70;A.text(`Weather chart (${c.dice===2?'two dice added':'one die'})`,wx,by+3,{size:8.5,bold:true,color:K.sea});
+ const ev=anyEv(c),hdr=[c.forecast?'Forecast':'','Calm','Stormy',...(ev?['Event']:[])];hdr.forEach((h,k)=>A.text(h,wx+k*17,by+8.5,{size:7.4,bold:true}));
+ (c.forecast?[1,2,3,4,5,6]:[1]).forEach((f,ri)=>{const r=ranges(c,f);[c.forecast?String(f):'Any day',r.C,r.S,...(ev?[r.X]:[])].forEach((v,k)=>A.text(v,wx+k*17,by+13+ri*4.3,{size:7.4,bold:k===0}))});
+ if(ev){const ex=wx+80;A.text('Special events (roll one die)',ex,by+3,{size:8.5,bold:true,color:K.sea});let yy=by+8.5;
+  EVENTS.forEach((e,k)=>{if(!c.ev[e.id]){A.text(`${k+1}  ${e.n}: not in play (calm)`,ex,yy,{size:6.8,color:K.mute});yy+=4.4;return}const ls=wrapT(A,`${k+1}  ${e.n}: ${e.fx}`,287-ex,6.8,false);ls.forEach((l,q)=>{A.text(l,ex+(q?3.4:0),yy,{size:6.8,color:K.ink});yy+=3.3});yy+=1.1})}}
+function drawRules(A,c){const M=14;let y=22;A.text('Lobster Pots — how to play',M,y,{size:22,font:'serif',bold:true,color:K.sea});y+=6;A.text(cfgSummary(c),M,y,{size:9.5,color:K.mute});y+=3;A.line(M,y,283,y,{color:K.sea,lw:.5});y+=8;
+ let yl=y;rulesData(c).forEach((s,k)=>{wrapT(A,`${k+1}. ${s}`,128,10,false).forEach((l,q)=>{A.text(l,M+(q?4:0),yl,{size:10});yl+=4.8});yl+=1.6});
+ yl+=3;A.text('Ideas to add or take away',M,yl,{size:11.5,bold:true,color:K.sea});yl+=6;
+ ['Predict: before each roll, write the probability of calm weather.','Expected value: the average £ a pot earns in the bay and at sea.','Compare one die with two dice: which forecast is riskiest?'].forEach(t=>{A.text('•  '+t,M,yl,{size:9.5});yl+=5});
+ const x2=156;let yr=y;A.text('Money made and lost (£ per pot)',x2,yr,{size:11.5,bold:true,color:K.sea});yr+=6;
+ [['','Calm','Stormy'],['Shore','£0','£0'],['Bay',money(c.r.bayC),money(c.r.bayS)],['Sea',money(c.r.seaC),money(c.r.seaS)+(c.sink?' and the pot sinks':'')]].forEach((rw,ri)=>{rw.forEach((v,ci)=>A.text(v,x2+[0,24,48][ci],yr,{size:10,bold:ri===0||ci===0}));yr+=5});
+ yr+=4;A.text(`Weather chart (${c.dice===2?'two dice added':'one die'})`,x2,yr,{size:11.5,bold:true,color:K.sea});yr+=6;const ev=anyEv(c);
+ [c.forecast?'Forecast':'','Calm','Stormy',...(ev?['Event']:[])].forEach((h,k)=>A.text(h,x2+k*24,yr,{size:9.5,bold:true}));yr+=5;
+ (c.forecast?[1,2,3,4,5,6]:[1]).forEach(f=>{const r=ranges(c,f);[c.forecast?String(f):'Any day',r.C,r.S,...(ev?[r.X]:[])].forEach((v,k)=>A.text(v,x2+k*24,yr,{size:9.5,bold:k===0}));yr+=4.8});
+ if(ev){yr+=4;A.text('Special events (roll one die)',x2,yr,{size:11.5,bold:true,color:K.sea});yr+=6;EVENTS.forEach((e,k)=>{if(!c.ev[e.id])return;wrapT(A,`${k+1}  ${e.n}: ${e.fx}`,127,9.2,false).forEach((l,q)=>{A.text(l,x2+(q?4:0),yr,{size:9.2});yr+=4.3});yr+=1.2})}}
+const mctx=document.createElement('canvas').getContext('2d');
+function svgA(){const out=[];return{out,tw:(t,s,b)=>{mctx.font=`${b?'bold ':''}${s*10}px Helvetica,Arial,sans-serif`;return mctx.measureText(t).width/10*.3528},
+ text(t,x,y,o={}){out.push(`<text x="${x}" y="${y}" font-size="${(o.size||10)*.3528}" font-family="${o.font==='serif'?'Times New Roman,Times,serif':'Helvetica,Arial,sans-serif'}" font-weight="${o.bold?700:400}" fill="${o.color||'#0f2226'}" text-anchor="${o.align==='center'?'middle':o.align==='right'?'end':'start'}">${esc(t)}</text>`)},
+ line(a,b,c,d,o={}){out.push(`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${o.color||'#0f2226'}" stroke-width="${o.lw||.2}"/>`)},
+ rect(x,y,w,h,o={}){out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${o.fill||'none'}" stroke="${o.stroke||'none'}" stroke-width="${o.lw||.2}"/>`)}}}
+function pdfA(doc){return{tw(t,s,b){doc.setFont('helvetica',b?'bold':'normal');doc.setFontSize(s);return doc.getTextWidth(t)},
+ text(t,x,y,o={}){doc.setFont(o.font==='serif'?'times':'helvetica',o.bold?'bold':'normal');doc.setFontSize(o.size||10);doc.setTextColor(o.color||'#0f2226');doc.text(String(t).replace(/−/g,'-').replace(/–/g,'-'),x,y,o.align?{align:o.align}:undefined)},
+ line(a,b,c,d,o={}){doc.setDrawColor(o.color||'#0f2226');doc.setLineWidth(o.lw||.2);doc.line(a,b,c,d)},
+ rect(x,y,w,h,o={}){if(!o.fill&&!o.stroke)return;doc.setLineWidth(o.lw||.2);if(o.fill)doc.setFillColor(o.fill);if(o.stroke)doc.setDrawColor(o.stroke);doc.rect(x,y,w,h,o.fill&&o.stroke?'FD':o.fill?'F':'S')}}}
+function drawPreview(){if(MODE!=='class'||!$('#print').classList.contains('on'))return;const A=svgA();drawSheet(A,C(),{no:1,prefill:S.prefill});
+ $('#paper').innerHTML=`<svg viewBox="0 0 297 210" xmlns="http://www.w3.org/2000/svg"><rect width="297" height="210" fill="#fff"/>${A.out.join('')}</svg>`;$('#pvNote').textContent=`Sheet 1 of ${S.n} · A4 landscape`}
+let dlNS=null;try{if(window.claude&&typeof claude.use==='function')dlNS=claude.use('downloads').catch(()=>null)}catch(e){}
+async function saveFile(name,blob){const st=$('#pdfStatus');
+ if(dlNS){const d=await Promise.race([dlNS,wait(1500).then(()=>undefined)]);if(d){try{await d.save({filename:name,data:blob});st.textContent=`Saved ${name}.`;return}catch(e){if(e&&e.code==='declined'){st.textContent='Download cancelled.';return}}}}
+ const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+ st.textContent='PDF ready. If nothing downloaded, ';const l=document.createElement('a');l.href=url;l.target='_blank';l.rel='noopener';l.textContent='open it here';st.append(l,'.')}
+if(MODE==='class'){
+ $('#nSheets').oninput=()=>{S.n=+$('#nSheets').value;$('#nOut').textContent=S.n;save();$('#pvNote').textContent=`Sheet 1 of ${S.n} · A4 landscape`};
+ $('#rulesPage').onchange=()=>{S.rulesPage=$('#rulesPage').checked;save()};
+ $('#prefill').onchange=()=>{S.prefill=$('#prefill').checked;save();drawPreview()};
+ $('#btnPdf').onclick=async()=>{const st=$('#pdfStatus');if(!window.jspdf){st.textContent='The PDF library did not load. Check the internet connection and reload.';return}
+  $('#btnPdf').disabled=true;st.textContent='Building…';try{const doc=new jspdf.jsPDF({unit:'mm',format:'a4',orientation:'landscape',compress:true});let first=true;
+   if(S.rulesPage){drawRules(pdfA(doc),C());first=false}
+   for(let i=0;i<S.n;i++){if(!first)doc.addPage('a4','landscape');first=false;drawSheet(pdfA(doc),C(),{no:i+1,prefill:S.prefill});if(i%8===7)await wait(0)}
+   await saveFile(`Lobster Pots - ${S.n} record sheets.pdf`,doc.output('blob'))}catch(e){st.textContent='Something went wrong: '+(e&&e.message||e)}$('#btnPdf').disabled=false}}
+
+/* ---------------- boot ---------------- */
+function renderAll(){D=null;const c=C();$('#cfgPill').textContent=(S.preset!=='custom'&&PRESETS[S.preset]?PRESETS[S.preset].n:'Custom')+' · '+c.days+' days';
+ if(MODE==='class'){$('#nSheets').value=S.n;$('#nOut').textContent=S.n;$('#rulesPage').checked=S.rulesPage;$('#prefill').checked=S.prefill;renderDisplay();drawPreview()}else renderSolo();
+ renderRules();if($('#settings').classList.contains('on'))renderSettings()}
+renderAll();route();
+window.__lp={resolve,weatherOf,probs,ranges,S,mk,PRESETS};
+}
+<\/script>
+</body>
+</html>
 </script>
 <script type="text/html" id="timeSrc"><!DOCTYPE html>
 <html lang="en-GB">
@@ -8550,7 +9375,7 @@ const SECS={
   stats:{btn:'secStats',wrap:'secStatsWrap',title:'Probability and Statistics interactives'},
   num:{btn:'secNum',wrap:'secNumWrap',title:'Number interactives'},
   alg:{btn:'secAlg',wrap:'secAlgWrap',title:'Algebra interactives'},
-  puz:{btn:'secPuz',wrap:'secPuzWrap',title:'Puzzles'},
+  puz:{btn:'secPuz',wrap:'secPuzWrap',title:'Fun stuff and puzzles'},
   time:{btn:'secTime',wrap:'secTimeWrap',title:'Time and timetables interactives'}};
 const timeFrame=document.getElementById('timeFrame');let timeLoaded=false;
 function loadTime(){if(timeLoaded)return;timeLoaded=true;
@@ -8558,6 +9383,19 @@ function loadTime(){if(timeLoaded)return;timeLoaded=true;
     '<style>header .brand{display:none}header{justify-content:flex-end;border-radius:14px}body{background:transparent}.wrap{padding:14px 0 10px}</style>';
   const src=document.getElementById('timeSrc').textContent.replace(/<\\\/script/g,'</'+'script');
   timeFrame.srcdoc=src.replace('</head>',bridge+'</head>');}
+const lobFrame=document.getElementById('lobFrame');let lobLoaded=false;
+function loadLob(){if(lobLoaded)return;lobLoaded=true;
+  const bridge='<script>window.EMBED=true;window.__go=function(h){window.__nav=h;dispatchEvent(new HashChangeEvent("hashchange"));parent.postMessage({lobTop:1},"*")};addEventListener("load",function(){var post=function(){parent.postMessage({lobHeight:Math.ceil(document.documentElement.getBoundingClientRect().height)},"*")};if(window.ResizeObserver)new ResizeObserver(post).observe(document.body);post();setTimeout(post,600)});document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href^=\'#\']");if(!a)return;e.preventDefault();window.__go(a.getAttribute("href"))},true);addEventListener("message",function(e){if(e.data&&e.data.lobView!=null)document.documentElement.style.setProperty("--dlgTop",Math.max(16,e.data.lobView+90)+"px")});</'+'script>'+
+    '<style>body{background:transparent}.top{border-radius:14px}.dlg{align-items:flex-start}.dlg .box{margin-top:var(--dlgTop,90px)}</style>';
+  const src=document.getElementById('lobSrc').textContent.replace(/<\\\/script/g,'</'+'script');
+  lobFrame.srcdoc=src.replace('</head>',bridge+'</head>');}
+function postLobView(){if(lobLoaded&&lobFrame.contentWindow&&!document.getElementById('appLob').hidden)lobFrame.contentWindow.postMessage({lobView:Math.max(0,-lobFrame.getBoundingClientRect().top)},'*')}
+addEventListener('scroll',postLobView,{passive:true});
+let puzTab='traffic';
+const PUZ={traffic:{tab:'tabTraffic',el:'appTraffic',show:()=>window.trafficShow&&window.trafficShow()},cd:{tab:'tabCd',el:'appCd',show:()=>window.cdShow&&window.cdShow()},topple:{tab:'tabTopple',el:'appTopple',show:()=>window.toppleShow&&window.toppleShow()},lob:{tab:'tabLob',el:'appLob',show:()=>{loadLob();postLobView()}}};
+function showPuz(k){puzTab=k;document.body.dataset.app=k;
+  for(const n in PUZ){document.getElementById(PUZ[n].tab).setAttribute('aria-selected',n===k);document.getElementById(PUZ[n].el).hidden=n!==k;}
+  PUZ[k].show();}
 const frame=document.getElementById('statsFrame');
 let statsTab='horse',loaded=false;
 function loadStats(){
@@ -8577,31 +9415,35 @@ function showSection(sec){
   if(sec==='stats'){loadStats();showStatsTab(statsTab);}
   else if(sec==='num')showNum(numTab);
   else if(sec==='alg')showAlg(algTab);
-  else if(sec==='puz'){document.body.dataset.app='traffic';window.trafficShow&&window.trafficShow();}
+  else if(sec==='puz')showPuz(puzTab);
   else if(sec==='time'){document.body.dataset.app='time';loadTime();}
   else{const cur=document.querySelector('#secGeoWrap .apptabs [aria-selected="true"]');if(cur)cur.click();}
 }
 for(const k in SECS)document.getElementById(SECS[k].btn).onclick=()=>showSection(k);
 for(const k in STATS)document.getElementById(STATS[k].tab).onclick=()=>showStatsTab(k);
 let numTab='tt';
-const NUM={tt:{tab:'tabTT',el:'appTT',show:()=>window.ttShow&&window.ttShow()},ratio:{tab:'tabRatio',el:'appRatio',show:()=>window.ratioShow&&window.ratioShow()},neg:{tab:'tabNeg',el:'appNeg',show:()=>window.negShow&&window.negShow()},cd:{tab:'tabCd',el:'appCd',show:()=>window.cdShow&&window.cdShow()}};
+const NUM={tt:{tab:'tabTT',el:'appTT',show:()=>window.ttShow&&window.ttShow()},ratio:{tab:'tabRatio',el:'appRatio',show:()=>window.ratioShow&&window.ratioShow()},neg:{tab:'tabNeg',el:'appNeg',show:()=>window.negShow&&window.negShow()}};
 function showNum(k){numTab=k;document.body.dataset.app=k;
   for(const n in NUM){document.getElementById(NUM[n].tab).setAttribute('aria-selected',n===k);document.getElementById(NUM[n].el).hidden=n!==k;}
   NUM[k].show();}
 document.getElementById('tabTT').onclick=()=>{numTab='tt';showSection('num')};
 document.getElementById('tabRatio').onclick=()=>{numTab='ratio';showSection('num')};
 document.getElementById('tabNeg').onclick=()=>{numTab='neg';showSection('num')};
-document.getElementById('tabCd').onclick=()=>{numTab='cd';showSection('num')};
+document.getElementById('tabCd').onclick=()=>{puzTab='cd';showSection('puz')};
+document.getElementById('tabLob').onclick=()=>{puzTab='lob';showSection('puz')};
+document.getElementById('tabTopple').onclick=()=>{puzTab='topple';showSection('puz')};
 let algTab='tiles';
 const ALG={tiles:{tab:'tabTiles',el:'appTiles',show:()=>window.tilesShow&&window.tilesShow()},tilelessons:{tab:'tabTileLessons',el:'appTileLessons',show:()=>window.tileLessonsShow&&window.tileLessonsShow()}};
 function showAlg(k){algTab=k;document.body.dataset.app=k;
   for(const n in ALG){document.getElementById(ALG[n].tab).setAttribute('aria-selected',n===k);document.getElementById(ALG[n].el).hidden=n!==k;}
   ALG[k].show();}
 document.getElementById('tabTiles').onclick=()=>{algTab='tiles';showSection('alg')};
-document.getElementById('tabTraffic').onclick=()=>showSection('puz');
+document.getElementById('tabTraffic').onclick=()=>{puzTab='traffic';showSection('puz')};
 document.getElementById('tabTileLessons').onclick=()=>{algTab='tilelessons';showSection('alg')};
 addEventListener('message',e=>{
-  const d=e.data;if(d&&d.timeHeight&&e.source===timeFrame.contentWindow){timeFrame.style.height=Math.max(500,d.timeHeight)+'px';return}
+  const d=e.data;if(d&&d.lobHeight&&e.source===lobFrame.contentWindow){lobFrame.style.height=Math.max(600,d.lobHeight)+'px';return}
+  if(d&&d.lobTop&&e.source===lobFrame.contentWindow){const t=lobFrame.getBoundingClientRect().top;if(t<0)scrollTo({top:scrollY+t-12,behavior:'smooth'});return}
+  if(d&&d.timeHeight&&e.source===timeFrame.contentWindow){timeFrame.style.height=Math.max(500,d.timeHeight)+'px';return}
   if(!d||e.source!==frame.contentWindow)return;
   if(d.statsHeight)frame.style.height=Math.max(500,d.statsHeight)+'px';
   if(d.statsScroll!=null){
@@ -8619,10 +9461,12 @@ else if(h==='statistics')showSection('stats');
 else if(h==='number'||h==='times-tables')showSection('num');
 else if(h==='ratio'){numTab='ratio';showSection('num');}
 else if(h==='negative-numbers'){numTab='neg';showSection('num');}
-else if(h==='countdown'){numTab='cd';showSection('num');}
+else if(h==='countdown'){puzTab='cd';showSection('puz');}
+else if(h==='lobster-pots'){puzTab='lob';showSection('puz');}
+else if(h==='topple'||h==='tower-topple'){puzTab='topple';showSection('puz');}
 else if(h==='algebra'||h==='algebra-tiles')showSection('alg');
 else if(h==='tile-lessons'){algTab='tilelessons';showSection('alg');}
-else if(h==='puzzles'||h==='traffic-maze')showSection('puz');
+else if(h==='puzzles'||h==='fun'||h==='traffic-maze')showSection('puz');
 else if(h==='time'||h==='timetables')showSection('time');
 else document.body.dataset.section='geo';
 })();

@@ -4488,7 +4488,7 @@ window.__pg={drawSheet,drawRulesPage,makeGrid,cfg,S,pdfA,iconPng};
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lobster Pots — class</title>
-<meta name="claude:search" content="A teacher tool for the Lobster Pots maths game. Project the day, roll the weather dice with a decision timer, choose which dice faces mean calm or stormy before each roll, keep a ship's log, and print up to 40 A4 record sheets as a PDF. Options include weekends, a lottery, a forecast, one or two dice, catch values, special events, fuel, interest and limits. Styled in deep sea teal, sand and lobster coral.">
+<meta name="claude:search" content="A teacher tool for the Lobster Pots maths game. Project the day, roll the weather dice with a decision timer, choose which dice faces mean calm or stormy before each roll, keep a ship's log, and print up to 40 A4 record sheets as a PDF. Options include weekends, a lottery, a mid-game tax, a forecast, one or two dice, catch values, special events, fuel, interest and limits. Styled in deep sea teal, sand and lobster coral.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -4733,10 +4733,11 @@ button,select,input{font:inherit;color:inherit}
      <div class="rates"><span></span><span>Calm £ per pot</span><span>Stormy £ per pot</span>
        <span>Bay</span><input type="number" min="0" max="20" data-r="bayC" aria-label="Bay calm"><input type="number" min="0" max="20" data-r="bayS" aria-label="Bay stormy">
        <span>Sea</span><input type="number" min="0" max="20" data-r="seaC" aria-label="Sea calm"><input type="number" min="0" max="20" data-r="seaS" aria-label="Sea stormy"></div>
-     <label class="chk"><input type="checkbox" data-b="sink"> Storms sink every pot at sea</label>
+     <label class="chk"><input type="checkbox" data-b="sink"> Storms sink every pot at sea (otherwise half are lost)</label>
      <div class="row"><label for="o_price">Price of a new pot (£)</label><input type="number" id="o_price" data-k="price" min="1" max="10"></div>
      <div class="row"><label for="o_resale">Pots sell back for (£ each)<small>At the end of the game</small></label><input type="number" id="o_resale" data-k="resale" min="0" max="10"></div>
      <div class="row"><label for="o_fuel">Boat fuel (£ per day)<small>Paid on any day pots go to bay or sea</small></label><input type="number" id="o_fuel" data-k="fuel" min="0" max="20"></div>
+     <div class="row"><span class="lbl">Mid-game tax<small>On the middle day, roll a die and pay that × pots owned</small></span><div class="seg" data-k="tax"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
      <div class="row"><label for="o_int">Friday interest (%)<small>Added to the bank every Friday, rounded down</small></label><input type="number" id="o_int" data-k="interest" min="0" max="50"></div>
    </div>
    <div class="card"><h3>Lottery</h3>
@@ -4832,6 +4833,8 @@ const money=v=>(v<0?'−£':'£')+Math.abs(v);
 const DAYN=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const wd=(i,c)=>(c||C()).weekends?i%7:i%5;
 const dayName=(i,c)=>DAYN[wd(i,c)];
+const taxDay=c=>Math.ceil(c.days/2)-1;
+const isTaxDay=(c,i)=>!!c.tax&&i===taxDay(c);
 const isLotto=(c,i)=>!!c.lotto&&(c.lottoDays||[]).includes(wd(i,c));
 const ldText=c=>{const a=(c.lottoDays||[]).filter(i=>c.weekends||i<5).sort().map(i=>DAYN[i]+'s');return a.length>1?a.slice(0,-1).join(', ')+' and '+a.at(-1):a[0]||'no days'};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -4855,7 +4858,7 @@ const PAY={balanced:{n:'Balanced (recommended): bay £1/£2, sea £4/£0',r:{bay
  steady:{n:'Steady: bay £2/£1, sea £4/£0',r:{bayC:2,bayS:1,seaC:4,seaS:0},sink:false},
  risky:{n:'High risk: bay £1/£1, sea £5 — storms sink sea pots',r:{bayC:1,bayS:1,seaC:5,seaS:0},sink:true},
  generous:{n:'Generous: bay £2/£2, sea £5/£1',r:{bayC:2,bayS:2,seaC:5,seaS:1},sink:false}};
-const BASE={forecast:1,dice:1,days:10,ev:{thief:1,rare:1,raid:1,hike:1,gale:1,severe:1},r:{bayC:1,bayS:2,seaC:4,seaS:0},sink:false,startPots:20,startCash:0,price:5,resale:2,bayCap:20,maxPots:0,fuel:0,interest:0,hints:1,check:1,bonus:10,weekends:0,wt:{},lotto:0,lottoPrize:50,lottoCost:0,lottoDays:[2,5]};
+const BASE={forecast:1,dice:1,days:10,ev:{thief:1,rare:1,raid:1,hike:1,gale:1,severe:1},r:{bayC:1,bayS:2,seaC:4,seaS:0},sink:false,startPots:20,startCash:0,price:5,resale:2,bayCap:20,maxPots:0,fuel:0,interest:0,hints:1,check:1,bonus:10,tax:1,weekends:0,wt:{},lotto:0,lottoPrize:50,lottoCost:0,lottoDays:[2,5]};
 const PRESETS={
  simple:{n:'Simple',d:'Two weeks (14 days incl. weekends), no forecast, one die, no special events, lottery on Wednesdays and Saturdays.',c:{forecast:0,dice:1,days:14,weekends:1,ev:{},lotto:1}},
  classic:{n:'Classic',d:'Forecast, one die, ten days, all six events, balanced money values.',c:{}},
@@ -4879,7 +4882,7 @@ const waysOf=(c,v)=>c.dice===2?6-Math.abs(v-7):1;
 function probs(c,f,rw){const ways=c.dice===2?[...Array(11)].map((_,i)=>({v:i+2,w:6-Math.abs(i-5)})):[...Array(6)].map((_,i)=>({v:i+1,w:1}));
  const tot=c.dice===2?36:6,p={C:0,S:0,X:0};ways.forEach(o=>p[weatherOf(c,f,o.v,rw)]+=o.w);return{p,tot}}
 const W={C:'Calm',S:'Stormy',X:'Special event'};
-function resolve(c,st,dec,wRoll,sRoll){
+function resolve(c,st,dec,wRoll,sRoll,tRoll){
  const price=c.price*(st.hike?2:1),cost=dec.buy*price,out=dec.bay+dec.sea,fuel=out>0?c.fuel:0;
  const row={day:st.day,f:st.f,wRoll,sRoll:null,startCash:st.cash,startPots:st.pots,buy:dec.buy,cost,fuel,shore:dec.shore,bay:dec.bay,sea:dec.sea,eb:0,es:0,lost:0,stolen:0,int:0,ev:null,note:'',lotto:null,ticket:0,prize:0};
  const ticket=isLotto(c,st.day)&&dec.lotto!=null?c.lottoCost:0;row.ticket=ticket;
@@ -4888,7 +4891,7 @@ function resolve(c,st,dec,wRoll,sRoll){
  if(w==='X'){row.sRoll=sRoll;ev=EVENTS[sRoll-1];if(!c.ev[ev.id]){row.note=`${ev.n} is not in play, so it is calm.`;ev=null;w='C'}}
  const R=c.r;
  if(w==='C'){row.eb=dec.bay*R.bayC;row.es=dec.sea*R.seaC}
- else if(w==='S'){row.eb=dec.bay*R.bayS;row.es=dec.sea*R.seaS;if(c.sink&&dec.sea){row.lost=dec.sea;row.note=`The storm sank ${dec.sea} pot${dec.sea>1?'s':''} at sea.`}}
+ else if(w==='S'){row.eb=dec.bay*R.bayS;row.es=dec.sea*R.seaS;const L=c.sink?dec.sea:Math.floor(dec.sea/2);if(L){row.lost=L;row.note=c.sink?`The storm sank all ${dec.sea} pot${dec.sea>1?'s':''} at sea.`:`The storm destroyed half the pots at sea: ${L} of ${dec.sea}.`}}
  else{row.ev=ev.id;
   if(['thief','rare','raid','hike'].includes(ev.id)){row.eb=dec.bay*R.bayC;row.es=dec.sea*R.seaC}
   if(ev.id==='thief')row.lost=dec.shore;
@@ -4900,11 +4903,12 @@ function resolve(c,st,dec,wRoll,sRoll){
  row.w=w;cash+=row.eb+row.es;pots-=row.lost;
  if(isLotto(c,st.day)&&dec.lotto!=null){row.lotto=dec.lotto;if(wRoll===dec.lotto){row.prize=c.lottoPrize;cash+=row.prize}}
  if(c.interest>0&&wd(st.day,c)===4&&cash>0){row.int=Math.floor(cash*c.interest/100);cash+=row.int}
+ if(isTaxDay(c,st.day)){row.taxRoll=tRoll||1;row.taxDue=row.taxRoll*pots;row.tax=Math.min(Math.max(cash,0),row.taxDue);cash-=row.tax}
  row.endCash=cash;row.endPots=pots;return{row,next:{day:st.day+1,cash,pots,hike,f:null}}}
 function explain(c,row){const L=[];const w=row.w,R=c.r,ev=row.ev&&EVENTS.find(e=>e.id===row.ev);
  if(ev)L.push(ev.fx);
  if(w==='C'||(ev&&['thief','rare','raid','hike'].includes(ev.id)))L.push(`Bay pots earn ${money(R.bayC)} each, sea pots ${money(R.seaC)} each${ev&&ev.id==='rare'?', then double it':''}.`);
- if(w==='S')L.push(`Bay pots earn ${money(R.bayS)} each, sea pots ${money(R.seaS)} each.${c.sink?' Every pot at sea sinks.':''}`);
+ if(w==='S')L.push(`Bay pots earn ${money(R.bayS)} each, sea pots ${money(R.seaS)} each.${c.sink?' Every pot at sea sinks.':' Half the pots at sea (rounded down) are destroyed.'}`);
  if(row.note&&!row.ev)L.push(row.note);
  if(c.interest>0&&wd(row.day,c)===4)L.push(`It's Friday: add ${c.interest}% interest to your bank (round down).`);
  return L.join(' ')}
@@ -4927,8 +4931,8 @@ function stripSVG(w,counts){const storm=w==='S'||w==='X';const sky=w?(storm?'#5d
  <path d="M0 70 Q 90 58 160 74 L160 140 L0 140z" fill="#d9c08a"/>${wave(storm?72:76,'#4aa3a2',storm?7:3)}<rect x="360" y="${storm?66:72}" width="240" height="80" fill="#1d5a6c"/>${storm?'<path d="M360 66 q 20 -10 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0" fill="#1d5a6c"/>':''}
  <path d="M360 70 v70" stroke="rgba(255,255,255,.35)" stroke-dasharray="4 4"/>${lab(70,'Shore',counts&&counts.shore)}${lab(255,'Bay',counts&&counts.bay)}${lab(480,'Sea',counts&&counts.sea)}</svg>`}
 function chancesHTML(c,f,rw){const {p,tot}=probs(c,f,rw);return `<div class="chances" role="img" aria-label="Chances">`+['C','S','X'].filter(k=>p[k]).map(k=>`<span class="c-${k}" style="width:${100*p[k]/tot}%">${k==='X'?'Event':W[k]} ${p[k]}/${tot}</span>`).join('')+'</div>'}
-function ratesHTML(c){return `<table style="width:100%;border-collapse:collapse;font-size:15px"><tr><th style="text-align:left"></th><th>Calm</th><th>Stormy</th></tr><tr><td><b>Shore</b></td><td>£0</td><td>£0</td></tr><tr><td><b>Bay</b></td><td>${money(c.r.bayC)}</td><td>${money(c.r.bayS)}</td></tr><tr><td><b>Sea</b></td><td>${money(c.r.seaC)}</td><td>${money(c.r.seaS)}${c.sink?' and the pot sinks':''}</td></tr></table>
- <p style="font-size:14px;margin:8px 0 0;opacity:.85">New pots ${money(c.price)} each · sell back at the end for ${money(c.resale)}${c.fuel?` · fuel ${money(c.fuel)} a day`:''}${c.interest?` · ${c.interest}% interest on Fridays`:''}${c.bayCap?` · bay holds ${c.bayCap}`:''}${c.maxPots?` · own at most ${c.maxPots}`:''}${c.lotto?` · lottery on ${ldText(c)}: match the roll to win ${money(c.lottoPrize)}${c.lottoCost?` (ticket ${money(c.lottoCost)})`:''}`:''}</p>`}
+function ratesHTML(c){return `<table style="width:100%;border-collapse:collapse;font-size:15px"><tr><th style="text-align:left"></th><th>Calm</th><th>Stormy</th></tr><tr><td><b>Shore</b></td><td>£0</td><td>£0</td></tr><tr><td><b>Bay</b></td><td>${money(c.r.bayC)}</td><td>${money(c.r.bayS)}</td></tr><tr><td><b>Sea</b></td><td>${money(c.r.seaC)}</td><td>${money(c.r.seaS)}${c.sink?' and the pot sinks':', and lose half'}</td></tr></table>
+ <p style="font-size:14px;margin:8px 0 0;opacity:.85">New pots ${money(c.price)} each · sell back at the end for ${money(c.resale)}${c.fuel?` · fuel ${money(c.fuel)} a day`:''}${c.interest?` · ${c.interest}% interest on Fridays`:''}${c.bayCap?` · bay holds ${c.bayCap}`:''}${c.maxPots?` · own at most ${c.maxPots}`:''}${c.tax?` · tax at the end of day ${taxDay(c)+1}`:''}${c.lotto?` · lottery on ${ldText(c)}: match the roll to win ${money(c.lottoPrize)}${c.lottoCost?` (ticket ${money(c.lottoCost)})`:''}`:''}</p>`}
 
 /* ---------------- state ---------------- */
 const KEY='lobster-pots-'+MODE+'-v1';
@@ -4942,7 +4946,7 @@ if(!S.v3){const clsBusy=S.cls&&(S.cls.days.length||(S.cls.cur&&(S.cls.cur.f||S.c
  if(!clsBusy&&!soloBusy){S.cfg=mk(PRESETS.simple.c);S.preset='simple';S.solo=null;if(S.cls)S.cls.cur=null}}S.v3=1;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const C=()=>S.cfg;
-function cfgSummary(c){return `${c.days} days${c.weekends?' incl. weekends':''} · ${c.forecast?'forecast':'no forecast'} · ${c.dice} ${c.dice===2?'dice':'die'} · ${anyEv(c)?EVENTS.filter(e=>c.ev[e.id]).length+' events':'no events'}${c.lotto?' · lottery':''}${isCustomWt(c)?' · custom chart':''}`}
+function cfgSummary(c){return `${c.days} days${c.weekends?' incl. weekends':''} · ${c.forecast?'forecast':'no forecast'} · ${c.dice} ${c.dice===2?'dice':'die'} · ${anyEv(c)?EVENTS.filter(e=>c.ev[e.id]).length+' events':'no events'}${c.lotto?' · lottery':''}${c.tax?' · tax':''}${isCustomWt(c)?' · custom chart':''}`}
 
 /* ---------------- routing ---------------- */
 const VIEWS=MODE==='class'?[['display','Display'],['print','Print sheets'],['settings','Settings'],['rules','Rules']]:[['solo','Play'],['settings','Settings'],['rules','Rules']];
@@ -5020,6 +5024,8 @@ function rulesData(c){const steps=[];
  steps.push(`Roll ${c.dice===2?'two dice and add them':'one die'} for the weather and look it up on the weather chart.`+(anyEv(c)?' A special event means roll one more die for the event.':''));
  steps.push('Work out what you earned and any pots you lost, then write the day in your record.');
  if(c.lotto)steps.push(`Lottery on ${ldText(c)}: before the weather roll, pick a number from ${LO(c)} to ${HI(c)}${c.lottoCost?` and pay ${money(c.lottoCost)} for a ticket`:''}. If the weather roll lands on your number, you win ${money(c.lottoPrize)}.`);
+ steps.push(c.sink?'In a storm, every pot at sea sinks.':'In a storm, half your pots at sea (rounded down) are destroyed.');
+ if(c.tax)steps.push(`Tax day: at the end of day ${taxDay(c)+1}, roll a die and pay that many pounds for every pot you own. If you can't pay it all, pay what you have.`);
  if(c.interest)steps.push(`Every Friday, after the catch, add ${c.interest}% interest to your bank (round down).`);
  steps.push(`After the last day, sell your pots back for ${money(c.resale)} each. Add that to your bank: that total is your final score, and the highest total wins.`);
  return steps}
@@ -5031,7 +5037,8 @@ function renderRules(){const c=C();
  <h3>Ideas to add or take away</h3><ul>
  <li><b>Simple start:</b> turn the forecast and events off for a first go, then add them back.</li>
  <li><b>Two dice:</b> compare the chances with one die. Which forecast is riskiest now?</li>
- <li><b>Risky sea:</b> storms sink pots at sea, so sea pots must earn more.</li>
+ <li><b>Risky sea:</b> make storms sink every pot at sea, not just half.</li>
+ <li><b>Tax:</b> switch the mid-game tax off for a gentler game.</li>
  <li><b>Running costs:</b> fuel each day pots go out; a bay limit forces some pots to sea.</li>
  <li><b>Savings:</b> Friday interest rewards keeping money in the bank instead of buying pots.</li>
  <li><b>Prediction:</b> before each roll, students write the probability of calm for that forecast.</li>
@@ -5046,7 +5053,7 @@ function renderDisplay(){const c=C(),cur=curC(),dayN=cur?cur.day:c.days;
  if(!cur){$('#dDay').textContent='End of the season';$('#dDayOf').textContent=`${c.days} days played`;$('#dStrip').innerHTML=stripSVG(null);$('#dSteps').innerHTML='';$('#dDice').innerHTML='';
   $('#dW').className='w';$('#dW').textContent='Sell your pots';$('#dP').textContent=`Sell every pot you own for ${money(c.resale)} each and add it to your bank. That total is your final score. The highest total wins!`;
   $('#dActs').innerHTML='<button class="btn primary big" id="aNew2">Play again</button>';$('#aNew2').onclick=()=>$('#dNew').click();$('#dTimer').style.display='none';renderRef();renderLog();return}
- $('#dDay').textContent=`Day ${dayN+1} · ${dayName(dayN,c)}`;$('#dDayOf').textContent=`of ${c.days}${isLotto(c,dayN)?' · Lottery day':''}`;
+ $('#dDay').textContent=`Day ${dayN+1} · ${dayName(dayN,c)}`;$('#dDayOf').textContent=`of ${c.days}${isLotto(c,dayN)?' · Lottery day':''}${isTaxDay(c,dayN)?' · Tax day':''}`;
  $('#dStrip').innerHTML=stripSVG(cur.phase==='done'?cur.w:null);
  const steps=[...(c.forecast?[['start','Forecast']]:[]),['decide','Buy and place pots'],['done','Weather']];const idx=steps.findIndex(s=>s[0]===cur.phase);
  $('#dSteps').innerHTML=steps.map((s,i)=>`<b class="${i===idx?'on':i<idx?'done':''}">${i+1}. ${s[1]}</b>`).join('');
@@ -5054,21 +5061,21 @@ function renderDisplay(){const c=C(),cur=curC(),dayN=cur?cur.day:c.days;
  const W1=$('#dW'),P=$('#dP'),A=$('#dActs');
  if(cur.phase==='start'){ if(!$('#dDice').querySelector('.rolling'))$('#dDice').innerHTML=dieSVG(0,'','#f7f6f1');W1.className='w';W1.textContent='Forecast';P.textContent='Roll the forecast die to see which row of the weather chart applies today.';A.innerHTML='<button class="btn primary big" id="aF">Roll forecast</button>';$('#aF').onclick=rollForecast}
  else if(cur.phase==='decide'){ $('#dDice').innerHTML=c.forecast?dieSVG(cur.f,'','#f7f6f1'):'';W1.className='w';W1.textContent=c.forecast?`Forecast ${cur.f}`:'Make your decisions';
-  const tr=todayRow(c,cur),r=ranges(c,cur.f||1,tr),changed=tr!==rowOf(c,cur.f||1),ev=anyEv(c);P.innerHTML=`Buy pots and place them on the shore, in the bay or at sea. Today: calm ${r.C}, stormy ${r.S}${ev&&r.X!=='—'?`, special event ${r.X}`:''}.<div style="margin-top:10px">${chancesHTML(c,cur.f||1,tr)}</div>${isLotto(c,cur.day)?`<div class="lotto"><b>Lottery day!</b> Pick a number from ${LO(c)} to ${HI(c)} and write it in your Lottery column${c.lottoCost?` (ticket ${money(c.lottoCost)})`:''}. If the weather roll lands on it, you win ${money(c.lottoPrize)}.</div>`:''}`;
+  const tr=todayRow(c,cur),r=ranges(c,cur.f||1,tr),changed=tr!==rowOf(c,cur.f||1),ev=anyEv(c);P.innerHTML=`Buy pots and place them on the shore, in the bay or at sea. Today: calm ${r.C}, stormy ${r.S}${ev&&r.X!=='—'?`, special event ${r.X}`:''}.<div style="margin-top:10px">${chancesHTML(c,cur.f||1,tr)}</div>${isLotto(c,cur.day)?`<div class="lotto"><b>Lottery day!</b> Pick a number from ${LO(c)} to ${HI(c)} and write it in your Lottery column${c.lottoCost?` (ticket ${money(c.lottoCost)})`:''}. If the weather roll lands on it, you win ${money(c.lottoPrize)}.</div>`:''}${isTaxDay(c,cur.day)?`<div class="lotto"><b>Tax day!</b> After today's catch, a tax die is rolled. Everyone pays that many pounds for every pot they own. Pots you lose today don't count.</div>`:''}`;
   P.insertAdjacentHTML('beforeend',`<div class="pick"><div class="pickh">Set today's dice <span>tap a ${c.dice===2?'total':'die'} to change it</span></div><div class="tiles ${c.dice===2?'d2':''}">${[...tr].map((L,i)=>{const LL=L==='X'&&!ev?'S':L,v=i+LO(c);return `<button class="tile ${LL}" data-ti="${i}" aria-label="${v}: ${W[LL]}">${c.dice===2?`<b>${v}</b>`:dieSVG(v,'tdie')}<span>${LL==='X'?'Event':W[LL]}</span></button>`}).join('')}</div>
   <div class="pickf"><button class="btn primary big" id="aW">Roll weather (${c.dice===2?'2 dice':'1 die'})</button>${changed?`<button class="btn ghost" id="todayReset">Back to ${c.forecast?'forecast '+cur.f+' chart':'the chart'}</button>`:''}</div></div>`);
   A.innerHTML='';$('#aW').onclick=rollWeather}
- else{ $('#dDice').innerHTML=(c.forecast?`<div style="text-align:center;font-size:13px;opacity:.75">${dieSVG(cur.f,'small','#f7f6f1')}<div>forecast</div></div>`:'')+cur.dice.map(v=>dieSVG(v)).join('')+(cur.sRoll?`<div style="text-align:center;font-size:13px">${dieSVG(cur.sRoll,'small','#e8533a')}<div>event</div></div>`:'');
+ else{ $('#dDice').innerHTML=(c.forecast?`<div style="text-align:center;font-size:13px;opacity:.75">${dieSVG(cur.f,'small','#f7f6f1')}<div>forecast</div></div>`:'')+cur.dice.map(v=>dieSVG(v)).join('')+(cur.sRoll?`<div style="text-align:center;font-size:13px">${dieSVG(cur.sRoll,'small','#e8533a')}<div>event</div></div>`:'')+(cur.taxRoll?`<div style="text-align:center;font-size:13px">${dieSVG(cur.taxRoll,'small','#f0b43c')}<div>tax</div></div>`:'');
   const ev=cur.ev&&EVENTS.find(e=>e.id===cur.ev);const sum=cur.dice.reduce((a,b)=>a+b,0);
   W1.className='w '+cur.w;W1.textContent=ev?ev.n:W[cur.w];
-  P.textContent=(c.dice===2?`Rolled ${cur.dice[0]} + ${cur.dice[1]} = ${sum}. `:`Rolled ${sum}. `)+explain(c,{w:cur.w,ev:cur.ev,day:cur.day,note:cur.note||''})+(isLotto(c,cur.day)?` Lottery: the winning number is ${sum}. Anyone who picked ${sum} wins ${money(c.lottoPrize)}.`:'');
+  P.textContent=(c.dice===2?`Rolled ${cur.dice[0]} + ${cur.dice[1]} = ${sum}. `:`Rolled ${sum}. `)+explain(c,{w:cur.w,ev:cur.ev,day:cur.day,note:cur.note||''})+(isLotto(c,cur.day)?` Lottery: the winning number is ${sum}. Anyone who picked ${sum} wins ${money(c.lottoPrize)}.`:'')+(cur.taxRoll?` Tax: the tax die shows ${cur.taxRoll}, so pay £${cur.taxRoll} for every pot you own (pay what you can if you can't afford it all).`:'');
   A.innerHTML=`<button class="btn primary big" id="aN">${cur.day+1>=c.days?'Finish the season':'Next day'}</button>`;$('#aN').onclick=nextDay}
  renderRef();renderLog()}
 function renderRef(){const c=C(),cur=S.cls.cur;
  $('#dRef').innerHTML=`<h3>Money made and lost</h3>${ratesHTML(c)}<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:16px"><h3 style="margin:0">Weather chart${c.dice===2?' (two dice added)':''}${isCustomWt(c)?' · custom':''}</h3></div><div style="height:8px"></div>${weatherTableHTML(c,cur&&c.forecast&&cur.f?cur.f:-1)}`+(anyEv(c)?`<h3>Special events</h3><div class="ev">${EVENTS.filter(e=>c.ev[e.id]).map(e=>`<div class="${cur&&cur.ev===e.id?'hl':''}"><b>${EVENTS.indexOf(e)+1}</b><span><b>${e.n}:</b> ${esc(e.fx)}</span></div>`).join('')}</div>`:'')}
 function renderLog(){const c=C(),rows=S.cls.days;
  if(!rows.length){$('#dLog').innerHTML='<div class="empty">No days played yet.</div>';return}
- $('#dLog').innerHTML=`<table><tr><th>Day</th>${c.forecast?'<th>Forecast</th>':''}<th>Weather roll</th><th>Weather</th><th>Event roll</th>${c.lotto?'<th>Lottery</th>':''}</tr>`+rows.map((r,i)=>`<tr><td>${i+1}. ${dayName(i,c)}</td>${c.forecast?`<td>${r.f}</td>`:''}<td>${r.dice.join(' + ')}${r.dice.length>1?' = '+r.dice.reduce((a,b)=>a+b,0):''}</td><td><span class="tag ${r.w}">${r.ev?EVENTS.find(e=>e.id===r.ev).n:W[r.w]}</span></td><td>${r.sRoll||''}</td>${c.lotto?`<td>${isLotto(c,i)?'wins on '+r.dice.reduce((a,b)=>a+b,0):''}</td>`:''}</tr>`).join('')+'</table>'}
+ $('#dLog').innerHTML=`<table><tr><th>Day</th>${c.forecast?'<th>Forecast</th>':''}<th>Weather roll</th><th>Weather</th><th>Event roll</th>${c.lotto?'<th>Lottery</th>':''}${c.tax?'<th>Tax roll</th>':''}</tr>`+rows.map((r,i)=>`<tr><td>${i+1}. ${dayName(i,c)}</td>${c.forecast?`<td>${r.f}</td>`:''}<td>${r.dice.join(' + ')}${r.dice.length>1?' = '+r.dice.reduce((a,b)=>a+b,0):''}</td><td><span class="tag ${r.w}">${r.ev?EVENTS.find(e=>e.id===r.ev).n:W[r.w]}</span></td><td>${r.sRoll||''}</td>${c.lotto?`<td>${isLotto(c,i)?'wins on '+r.dice.reduce((a,b)=>a+b,0):''}</td>`:''}${c.tax?`<td>${r.taxRoll?r.taxRoll+' (£'+r.taxRoll+' a pot)':''}</td>`:''}</tr>`).join('')+'</table>'}
 let rolling=false;
 const todayRow=(c,cur)=>cur.today&&cur.today.length===HI(c)-LO(c)+1?cur.today:rowOf(c,cur.f||1);
 async function rollForecast(){if(rolling)return;rolling=true;$('#aF').disabled=true;const [f]=await rollInto($('#dDice'),1,'#f7f6f1');const cur=curC();cur.f=f;cur.phase='decide';save();rolling=false;renderDisplay()}
@@ -5076,12 +5083,13 @@ async function rollWeather(){if(rolling)return;rolling=true;stopTimer();const c=
  const dice=await rollInto($('#dDice'),c.dice);const sum=dice.reduce((a,b)=>a+b,0);const tr=todayRow(c,cur);cur.today=tr;let w=weatherOf(c,cur.f||1,sum,tr),ev=null,sRoll=null,note='';
  if(w==='X'){$('#dW').className='w X';$('#dW').textContent='Special event!';$('#dP').textContent='Roll for the event…';await wait(700);const box=document.createElement('div');box.className='dice';$('#dDice').append(box);
   [sRoll]=await rollInto(box,1,'#e8533a');const e=EVENTS[sRoll-1];if(c.ev[e.id])ev=e.id;else{w='C';note=`${e.n} is not in play, so it is calm.`}}
- Object.assign(cur,{dice,sRoll,w,ev,note,phase:'done'});save();rolling=false;renderDisplay()}
-function nextDay(){const cur=S.cls.cur;S.cls.days.push({f:cur.f,dice:cur.dice,sRoll:cur.sRoll,w:cur.w,ev:cur.ev,today:cur.today});S.cls.cur=null;save();renderDisplay()}
+ let taxRoll=null;if(isTaxDay(c,cur.day)){$('#dW').className='w';$('#dW').textContent='Tax day!';$('#dP').textContent='Rolling the tax die…';await wait(800);const tb=document.createElement('div');tb.className='dice';$('#dDice').append(tb);[taxRoll]=await rollInto(tb,1,'#f0b43c');await wait(300)}
+ Object.assign(cur,{dice,sRoll,w,ev,note,taxRoll,phase:'done'});save();rolling=false;renderDisplay()}
+function nextDay(){const cur=S.cls.cur;S.cls.days.push({f:cur.f,dice:cur.dice,sRoll:cur.sRoll,w:cur.w,ev:cur.ev,today:cur.today,taxRoll:cur.taxRoll});S.cls.cur=null;save();renderDisplay()}
 $('#dUndo').onclick=()=>{if(rolling)return;const cur=S.cls.cur,c=C();
- if(cur&&cur.phase==='done'){Object.assign(cur,{dice:null,sRoll:null,w:null,ev:null,phase:'decide'})}
+ if(cur&&cur.phase==='done'){Object.assign(cur,{dice:null,sRoll:null,w:null,ev:null,taxRoll:null,phase:'decide'})}
  else if(cur&&cur.phase==='decide'&&c.forecast){cur.f=null;cur.phase='start'}
- else if(S.cls.days.length){const r=S.cls.days.pop();S.cls.cur={day:S.cls.days.length,f:r.f,dice:r.dice,sRoll:r.sRoll,w:r.w,ev:r.ev,phase:'done'}}
+ else if(S.cls.days.length){const r=S.cls.days.pop();S.cls.cur={day:S.cls.days.length,f:r.f,dice:r.dice,sRoll:r.sRoll,w:r.w,ev:r.ev,taxRoll:r.taxRoll,today:r.today,phase:'done'}}
  save();renderDisplay()};
 $('#dNew').onclick=async()=>{if(rolling)return;if((S.cls.days.length||(S.cls.cur&&(S.cls.cur.f||S.cls.cur.dice)))&&!await ask('Start a new game?',"This clears the ship's log.",'New game'))return;S.cls={days:[],cur:null};save();renderDisplay()};
 let tInt=null;function stopTimer(){clearInterval(tInt);tInt=null;$('#tT').textContent='';$('#tGo').textContent='Start'}
@@ -5104,15 +5112,15 @@ function renderSolo(){if(!S.solo)newSolo();const G=S.solo,c=G.cfg,st=G.st;
 function renderDecide(m,head){const G=S.solo,c=G.cfg,st=G.st,d=G.dec;const price=c.price*(st.hike?2:1);
  const maxBuy=Math.max(0,Math.min(Math.floor((st.cash)/price),c.maxPots?c.maxPots-st.pots:999));
  const f=st.f||1,r=ranges(c,f),{p,tot}=probs(c,f);
- let hint='';if(c.hints){const pc=p.C/(p.C+p.S||1),ps=1-pc;const eb=(pc*c.r.bayC+ps*c.r.bayS),es=(pc*c.r.seaC+ps*(c.sink?c.r.seaS-c.price:c.r.seaS));
-  hint=`<div class="note">Ignoring special events, one pot is expected to earn about <b>£${eb.toFixed(2)}</b> in the bay and <b>${es<0?'−':''}£${Math.abs(es).toFixed(2)}</b> at sea today${c.sink?' (counting a sunk pot as a loss of its price)':''}.</div>`}
+ let hint='';if(c.hints){const pc=p.C/(p.C+p.S||1),ps=1-pc;const eb=(pc*c.r.bayC+ps*c.r.bayS),es=(pc*c.r.seaC+ps*(c.r.seaS-(c.sink?c.price:c.price/2)));
+  hint=`<div class="note">Ignoring special events, one pot is expected to earn about <b>£${eb.toFixed(2)}</b> in the bay and <b>${es<0?'−':''}£${Math.abs(es).toFixed(2)}</b> at sea today (counting a lost pot as a loss of its price).</div>`}
  m.innerHTML=head+`${c.forecast?`<div style="display:flex;gap:16px;align-items:center;margin-top:12px">${dieSVG(st.f,'small')}<div><b>Forecast ${st.f}</b><br><span style="color:var(--mute)">Calm ${r.C} · Stormy ${r.S}${anyEv(c)&&r.X!=='—'?` · Event ${r.X}`:''}</span></div></div>`:`<p style="color:var(--mute);margin:12px 0 0">Weather roll: calm ${r.C} · stormy ${r.S}${anyEv(c)&&r.X!=='—'?` · event ${r.X}`:''}</p>`}
  ${c.hints?`<div style="margin-top:12px">${chancesHTML(c,f)}</div>`:''}${hint}
  <div class="sec"><h3>1. Buy pots</h3><div class="qty"><div class="nm"><b>New pots</b><small>${money(price)} each${st.hike?' (price hike!)':''} · you can afford ${maxBuy}</small></div>${spin('buy',d.buy,0,maxBuy)}</div></div>
  <div class="sec"><h3>2. Place your ${st.pots+d.buy} pots</h3>
   <div class="qty"><div class="nm"><b>Shore</b><small>Safe, earns nothing</small></div><div style="font-family:Fraunces,serif;font-weight:800;font-size:26px;padding-right:56px" id="shoreN">${d.shore}</div></div>
   <div class="qty"><div class="nm"><b>Bay</b><small>Calm ${money(c.r.bayC)} · stormy ${money(c.r.bayS)}${c.bayCap?` · max ${c.bayCap}`:''}</small></div>${spin('bay',d.bay,0,c.bayCap?Math.min(c.bayCap,st.pots+d.buy):st.pots+d.buy)}</div>
-  <div class="qty"><div class="nm"><b>Sea</b><small>Calm ${money(c.r.seaC)} · stormy ${money(c.r.seaS)}${c.sink?', pots sink':''}</small></div>${spin('sea',d.sea,0,st.pots+d.buy)}</div></div>
+  <div class="qty"><div class="nm"><b>Sea</b><small>Calm ${money(c.r.seaC)} · stormy ${money(c.r.seaS)}${c.sink?', pots sink':', lose half'}</small></div>${spin('sea',d.sea,0,st.pots+d.buy)}</div></div>
  ${isLotto(c,st.day)?`<div class="sec"><h3>3. Lottery day</h3><div class="qty"><div class="nm"><b>Your lucky number</b><small>If the weather roll lands on it you win ${money(c.lottoPrize)}${c.lottoCost?` · ticket ${money(c.lottoCost)}`:''}</small></div><select id="lotSel" aria-label="Lottery number" style="min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;font-size:16px"><option value="">${c.lottoCost?'Not playing':'Choose…'}</option>${[...Array(HI(c)-LO(c)+1)].map((_,i)=>`<option value="${i+LO(c)}" ${d.lotto===i+LO(c)?'selected':''}>${i+LO(c)}</option>`).join('')}</select></div><div id="lotNote"></div></div>`:''}
  <div id="dNote"></div><div style="margin-top:16px"><button class="btn primary big" id="sSail" style="width:100%">Set sail and roll the weather</button></div>`;
  m.querySelectorAll('.spin').forEach(sp=>{const k=sp.dataset.k,inp=sp.querySelector('input');const set=v=>{setDec(k,v)};sp.querySelector('[data-a=m]').onclick=()=>set(+inp.value-1);sp.querySelector('[data-a=p]').onclick=()=>set(+inp.value+1);inp.onchange=()=>set(parseInt(inp.value)||0)});
@@ -5136,8 +5144,9 @@ function checkDecide(){const G=S.solo,c=G.cfg,st=G.st,d=G.dec;const price=c.pric
  n.innerHTML=`<div class="note ${bad?'bad':''}">${bad||`Pots ${money(cost)}${c.fuel?` · fuel ${money(fuel)}`:''}${tk?` · ticket ${money(tk)}`:''} · bank after buying: <b>${money(left)}</b>`}</div>`;$('#sSail').disabled=!!bad}
 async function sail(){const G=S.solo,c=G.cfg;$('#sSail').disabled=true;const m=$('#sMain');
  m.insertAdjacentHTML('beforeend','<div class="dice" id="sRoll" style="margin-top:16px"></div>');const dice=await rollInto($('#sRoll'),c.dice);const sum=dice.reduce((a,b)=>a+b,0);
- let sRoll=null;if(weatherOf(c,G.st.f||1,sum)==='X'){m.insertAdjacentHTML('beforeend','<p style="text-align:center;font-weight:700;color:var(--coral)">Special event! Rolling for it…</p><div class="dice" id="sRoll2"></div>');await wait(500);[sRoll]=await rollInto($('#sRoll2'),1,'#e8533a')}
- await wait(400);const {row,next}=resolve(c,G.st,G.dec,sum,sRoll);row.dice=dice;G.rows.push(row);G.last=row;G.st=next;G.phase=c.check?'check':'result';row.tries=0;save();renderSolo()}
+ let sRoll=null,tRoll=null;if(weatherOf(c,G.st.f||1,sum)==='X'){m.insertAdjacentHTML('beforeend','<p style="text-align:center;font-weight:700;color:var(--coral)">Special event! Rolling for it…</p><div class="dice" id="sRoll2"></div>');await wait(500);[sRoll]=await rollInto($('#sRoll2'),1,'#e8533a')}
+ await wait(400);if(isTaxDay(c,G.st.day)){m.insertAdjacentHTML('beforeend','<p style="text-align:center;font-weight:700;color:#b07d12">Tax day! Rolling the tax die…</p><div class="dice" id="sRoll3"></div>');await wait(400);[tRoll]=await rollInto($('#sRoll3'),1,'#f0b43c')}
+ const {row,next}=resolve(c,G.st,G.dec,sum,sRoll,tRoll);row.dice=dice;G.rows.push(row);G.last=row;G.st=next;G.phase=c.check?'check':'result';row.tries=0;save();renderSolo()}
 function renderCheck(m,head){const G=S.solo,c=G.cfg,r=G.last,ev=r.ev&&EVENTS.find(e=>e.id===r.ev);const sum=r.dice.reduce((a,b)=>a+b,0);
  $('#sStrip').innerHTML=stripSVG(r.w,{shore:r.shore,bay:r.bay,sea:r.sea});
  const facts=[['Bank at start of day',money(r.startCash)]];if(r.cost)facts.push([`Bought ${r.buy} pot${r.buy>1?'s':''}`,'−'+money(r.cost)]);if(r.fuel)facts.push(['Fuel','−'+money(r.fuel)]);if(r.ticket)facts.push(['Lottery ticket','−'+money(r.ticket)]);
@@ -5145,9 +5154,10 @@ function renderCheck(m,head){const G=S.solo,c=G.cfg,r=G.last,ev=r.ev&&EVENTS.fin
  const bayR=calm?c.r.bayC:(r.w==='S'||(ev&&ev.id==='gale'))?c.r.bayS:0,seaR=calm?c.r.seaC:r.w==='S'?c.r.seaS:0;
  const shoreTxt=`${r.shore} × £0`+(ev&&ev.id==='thief'&&r.shore?' (stolen!)':'');
  const bayTxt=ev&&ev.id==='severe'?`${r.bay} (all destroyed)`:ev&&ev.id==='gale'?`${r.bay}: half destroyed, the rest × ${money(bayR)}`:`${r.bay} × ${money(bayR)} each${dbl}`;
- const seaTxt=ev&&(ev.id==='severe'||ev.id==='gale')?`${r.sea} (all destroyed)`:`${r.sea} × ${money(seaR)} each${dbl}`+(r.w==='S'&&c.sink&&r.sea?' (and they sink)':'');
+ const seaTxt=ev&&(ev.id==='severe'||ev.id==='gale')?`${r.sea} (all destroyed)`:`${r.sea} × ${money(seaR)} each${dbl}`+(r.w==='S'&&r.sea?(c.sink?' (and they all sink)':' (and half, rounded down, are destroyed)'):'');
  facts.push(['Pots on the shore',shoreTxt],['Pots in the bay',bayTxt],['Pots at sea',seaTxt]);
  if(ev&&ev.id==='raid')facts.push(['Bank raid','bank emptied before the catch']);
+ if(r.taxRoll)facts.push([`Tax day: the tax die shows ${r.taxRoll}`,`pay £${r.taxRoll} for every pot you own at the end of today`]);
  if(r.lotto!=null)facts.push([`Lottery number (prize ${money(c.lottoPrize)} if it matches the roll)`,String(r.lotto)]);
  if(c.interest>0&&wd(r.day,c)===4)facts.push(['Friday interest',`+${c.interest}% (round down)`]);
  const rules=explain(c,r);
@@ -5164,7 +5174,7 @@ function renderCheck(m,head){const G=S.solo,c=G.cfg,r=G.last,ev=r.ev&&EVENTS.fin
   $('#ansMsg').innerHTML=`<div class="note bad">Not quite — ${money(v)} isn't right.${r.tries===1&&c.bonus?' No bonus this time, but have another go.':' Have another go.'} ${r.tries>=2?'<button class="btn" id="ansShow" style="margin-left:6px">Show me the working</button>':''}</div>`;
   if($('#ansShow'))$('#ansShow').onclick=()=>{G.phase='result';save();renderSolo()};inp.select()}}
 function renderResult(m,head){const G=S.solo,c=G.cfg,r=G.last,ev=r.ev&&EVENTS.find(e=>e.id===r.ev);
- $('#sStrip').innerHTML=stripSVG(r.w,{shore:r.shore-(r.ev==='thief'?r.lost:0),bay:r.ev==='severe'?0:r.ev==='gale'?r.bay-Math.floor(r.bay/2):r.bay,sea:(r.ev==='gale'||r.ev==='severe'||(r.w==='S'&&c.sink))?0:r.sea});
+ $('#sStrip').innerHTML=stripSVG(r.w,{shore:r.shore-(r.ev==='thief'?r.lost:0),bay:r.ev==='severe'?0:r.ev==='gale'?r.bay-Math.floor(r.bay/2):r.bay,sea:(r.ev==='gale'||r.ev==='severe')?0:r.w==='S'?r.sea-(c.sink?r.sea:Math.floor(r.sea/2)):r.sea});
  const sum=r.dice.reduce((a,b)=>a+b,0),lines=[];
  lines.push([`Bank at start of day`,money(r.startCash)]);if(r.cost)lines.push([`Bought ${r.buy} pot${r.buy>1?'s':''}`,'−'+money(r.cost)]);if(r.fuel)lines.push(['Fuel','−'+money(r.fuel)]);
  if(r.stolen)lines.push(['Bank raid','−'+money(r.stolen)]);
@@ -5174,6 +5184,7 @@ function renderResult(m,head){const G=S.solo,c=G.cfg,r=G.last,ev=r.ev&&EVENTS.fi
  if(r.ticket)lines.push(['Lottery ticket','−'+money(r.ticket)]);
  if(r.lotto!=null)lines.push([`Lottery: you picked ${r.lotto}, the roll was ${sum}`,r.prize?'+'+money(r.prize):'£0']);
  if(r.int)lines.push([`Friday interest ${c.interest}%`,'+'+money(r.int)]);
+ if(r.taxDue!=null)lines.push([`Tax: ${r.taxRoll} × ${r.endPots} pots = ${money(r.taxDue)}${r.tax<r.taxDue?' (you paid all you had)':''}`,'−'+money(r.tax)]);
  if(c.check)lines.push(r.bonus?['Right first time: bonus','+'+money(r.bonus)]:r.right?[`Right on try ${r.tries}`,'✓']:['Your first answer',r.answer!=null?money(r.answer):'—']);
  lines.push(['Bank at end of day',money(r.endCash)]);
  m.innerHTML=head+`<div class="dice" style="margin-top:12px">${r.dice.map(v=>dieSVG(v,'small')).join('')}${r.sRoll?dieSVG(r.sRoll,'small','#e8533a'):''}</div>
@@ -5201,8 +5212,8 @@ let ro=null;function drawChart(){const s=$('#sChart');if(!s)return;const G=S.sol
  ${pts.map((p,i)=>Wd<520&&i%2?'':`<text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".6">${i===0?'Start':i}</text>`).join('')}${line('worth','#1f8a8a')}${line('cash','#e8533a')}</svg>`};
  if(ro)ro.disconnect();ro=new ResizeObserver(draw);ro.observe(s);draw()}
 function renderSoloLog(){const G=S.solo,c=G.cfg;const rows=G.phase==='check'?G.rows.slice(0,-1):G.rows;if(!rows.length){$('#sLog').innerHTML='<div class="empty">Each day will be written here once you set sail.</div>';return}
- $('#sLog').innerHTML=`<table><tr><th>Day</th>${c.forecast?'<th>Forecast</th>':''}<th>Start bank</th><th>Start pots</th><th>Bought</th><th>Cost</th>${c.fuel?'<th>Fuel</th>':''}<th>Shore</th><th>Bay</th><th>Sea</th><th>Roll</th><th>Weather</th><th>Lost</th><th>Bay £</th><th>Sea £</th>${c.interest?'<th>Interest</th>':''}${c.lotto?'<th>Lottery</th>':''}${c.check?'<th>Bonus</th>':''}<th>End bank</th><th>End pots</th></tr>`+
- rows.map((r,i)=>`<tr><td>${i+1}. ${dayName(i,c).slice(0,3)}</td>${c.forecast?`<td>${r.f}</td>`:''}<td>${money(r.startCash)}</td><td>${r.startPots}</td><td>${r.buy||''}</td><td>${r.cost?money(r.cost):''}</td>${c.fuel?`<td>${r.fuel?money(r.fuel):''}</td>`:''}<td>${r.shore}</td><td>${r.bay}</td><td>${r.sea}</td><td>${r.dice.reduce((a,b)=>a+b,0)}${r.sRoll?' / '+r.sRoll:''}</td><td><span class="tag ${r.w}">${r.ev?EVENTS.find(e=>e.id===r.ev).n:W[r.w]}</span></td><td>${r.lost||''}</td><td>${money(r.eb)}</td><td>${money(r.es)}</td>${c.interest?`<td>${r.int?money(r.int):''}</td>`:''}${c.lotto?`<td>${r.lotto!=null?r.lotto+(r.prize?' ✓ +'+money(r.prize):''):''}</td>`:''}${c.check?`<td>${r.bonus?'✓ '+money(r.bonus):r.right===false?'✗':''}</td>`:''}<td><b>${money(r.endCash)}</b></td><td>${r.endPots}</td></tr>`).join('')+'</table>'}
+ $('#sLog').innerHTML=`<table><tr><th>Day</th>${c.forecast?'<th>Forecast</th>':''}<th>Start bank</th><th>Start pots</th><th>Bought</th><th>Cost</th>${c.fuel?'<th>Fuel</th>':''}<th>Shore</th><th>Bay</th><th>Sea</th><th>Roll</th><th>Weather</th><th>Lost</th><th>Bay £</th><th>Sea £</th>${c.interest?'<th>Interest</th>':''}${c.lotto?'<th>Lottery</th>':''}${c.tax?'<th>Tax</th>':''}${c.check?'<th>Bonus</th>':''}<th>End bank</th><th>End pots</th></tr>`+
+ rows.map((r,i)=>`<tr><td>${i+1}. ${dayName(i,c).slice(0,3)}</td>${c.forecast?`<td>${r.f}</td>`:''}<td>${money(r.startCash)}</td><td>${r.startPots}</td><td>${r.buy||''}</td><td>${r.cost?money(r.cost):''}</td>${c.fuel?`<td>${r.fuel?money(r.fuel):''}</td>`:''}<td>${r.shore}</td><td>${r.bay}</td><td>${r.sea}</td><td>${r.dice.reduce((a,b)=>a+b,0)}${r.sRoll?' / '+r.sRoll:''}</td><td><span class="tag ${r.w}">${r.ev?EVENTS.find(e=>e.id===r.ev).n:W[r.w]}</span></td><td>${r.lost||''}</td><td>${money(r.eb)}</td><td>${money(r.es)}</td>${c.interest?`<td>${r.int?money(r.int):''}</td>`:''}${c.lotto?`<td>${r.lotto!=null?r.lotto+(r.prize?' ✓ +'+money(r.prize):''):''}</td>`:''}${c.tax?`<td>${r.taxDue!=null?money(r.tax):''}</td>`:''}${c.check?`<td>${r.bonus?'✓ '+money(r.bonus):r.right===false?'✗':''}</td>`:''}<td><b>${money(r.endCash)}</b></td><td>${r.endPots}</td></tr>`).join('')+'</table>'}
 $('#sRestart').onclick=async()=>{if(S.solo&&S.solo.rows.length&&S.solo.phase!=='end'&&!await ask('Start again?','Your current game will be lost.','Start again'))return;newSolo();renderSolo()};
 
 /* ================= PRINT (PDF + preview) ================= */
@@ -5216,6 +5227,7 @@ function sheetCols(c){const g=[];const add=(grp,h,w,k)=>g.push({grp,h,w,k});
  add('Place pots','Shore',13);add('Place pots','Bay',13);add('Place pots','Sea',13);
  add('Weather','Roll',13);add('Weather','Calm/Stormy/Event',27);
  add('Pots','Lost',12);add('Money earned','Bay £',14);add('Money earned','Sea £',14);if(c.interest)add('Money earned','Interest £',15);
+ if(c.tax)add('Tax','Tax £',12,'tax');
  if(c.lotto){add('Lottery','Pick',11,'lot');if(c.lottoCost)add('Lottery','Ticket £',13,'lot');add('Lottery','Won £',13,'lot')}
  add('End of day','Bank £',17);add('End of day','Pots',12);
  const tw=g.reduce((a,b)=>a+b.w,0),sc=277/tw;g.forEach(x=>x.w*=sc);return g}
@@ -5236,7 +5248,7 @@ function drawSheet(A,c,o){const M=10;
  const y0=top+gh+hh;
  const cx=[];{let q=M;cols.forEach(cl=>{cx.push(q);q+=cl.w})}
  for(let r=0;r<rows;r++){const yy=y0+r*rh;if(c.weekends?wd(r,c)>=5:wd(r,c)===4)A.rect(M,yy,277,rh,{fill:'#f3f7f6'});
-  if(c.lotto&&!isLotto(c,r))cols.forEach((cl,k)=>{if(cl.k==='lot')A.rect(cx[k],yy,cl.w,rh,{fill:'#d9e0df'})});
+  cols.forEach((cl,k)=>{if((cl.k==='lot'&&!isLotto(c,r))||(cl.k==='tax'&&!isTaxDay(c,r)))A.rect(cx[k],yy,cl.w,rh,{fill:'#d9e0df'})});
   A.text(`${r+1}  ${dayName(r,c)}`,M+1.5,yy+rh/2+1.2,{size:7.4,color:K.ink});
   if(r===0&&o.prefill){const sb=cols.findIndex(q=>q.k==='sb');let xx=M+cols.slice(0,sb).reduce((a,b)=>a+b.w,0);A.text(money(c.startCash),xx+cols[sb].w/2,yy+rh/2+1.3,{size:8,bold:true,align:'center',color:K.sea});A.text(String(c.startPots),xx+cols[sb].w+cols[sb+1].w/2,yy+rh/2+1.3,{size:8,bold:true,align:'center',color:K.sea})}
   A.line(M,yy+rh,M+277,yy+rh,{color:K.line,lw:.2})}
@@ -5245,9 +5257,9 @@ function drawSheet(A,c,o){const M=10;
  /* reference blocks */
  const by=y0+rows*rh+5;
  A.text('Money made and lost (£ per pot)',M,by+3,{size:8.5,bold:true,color:K.sea});
- const rt=[['','Calm','Stormy'],['Shore','£0','£0'],['Bay',money(c.r.bayC),money(c.r.bayS)],['Sea',money(c.r.seaC),money(c.r.seaS)+(c.sink?' + sinks':'')]];
+ const rt=[['','Calm','Stormy'],['Shore','£0','£0'],['Bay',money(c.r.bayC),money(c.r.bayS)],['Sea',money(c.r.seaC),money(c.r.seaS)+(c.sink?' + sinks':' + lose half')]];
  rt.forEach((rw,ri)=>{rw.forEach((v,ci)=>A.text(v,M+[0,16,32][ci],by+8.5+ri*4.6,{size:7.6,bold:ri===0||ci===0,color:K.ink}))});
- const extras=[c.fuel?`Fuel ${money(c.fuel)} on days pots go out.`:'',c.interest?`Fridays: +${c.interest}% interest.`:'',c.bayCap?`Bay holds ${c.bayCap} pots.`:'',c.maxPots?`Own at most ${c.maxPots} pots.`:'',c.lotto?`Lottery (${ldText(c)}): pick ${LO(c)}-${HI(c)}; match the roll to win ${money(c.lottoPrize)}${c.lottoCost?`, ticket ${money(c.lottoCost)}`:''}.`:''].filter(Boolean);
+ const extras=[c.fuel?`Fuel ${money(c.fuel)} on days pots go out.`:'',c.interest?`Fridays: +${c.interest}% interest.`:'',c.bayCap?`Bay holds ${c.bayCap} pots.`:'',c.maxPots?`Own at most ${c.maxPots} pots.`:'',c.tax?`Tax at the end of day ${taxDay(c)+1}: roll a die, pay that x pots owned.`:'',c.lotto?`Lottery (${ldText(c)}): pick ${LO(c)}-${HI(c)}; match the roll to win ${money(c.lottoPrize)}${c.lottoCost?`, ticket ${money(c.lottoCost)}`:''}.`:''].filter(Boolean);
  if(!anyEv(c)&&extras.length){const ex=M+150;A.text('Extra rules',ex,by+3,{size:8.5,bold:true,color:K.sea});let yy=by+8.5;extras.forEach(t=>{wrapT(A,t,287-ex,7.4,false).forEach(l=>{A.text(l,ex,yy,{size:7.4,color:K.ink});yy+=3.6});yy+=1})}
  else{let yy=by+27;extras.forEach(t=>wrapT(A,t,64,7,false).forEach(l=>{A.text(l,M,yy,{size:7,color:K.mute});yy+=3.2}))}
  const wx=M+70;A.text(`Weather chart (${c.dice===2?'two dice added':'one die'})`,wx,by+3,{size:8.5,bold:true,color:K.sea});
@@ -5260,7 +5272,7 @@ function drawRules(A,c){const M=14;let y=22;A.text('Lobster Pots — how to play
  yl+=3;A.text('Ideas to add or take away',M,yl,{size:11.5,bold:true,color:K.sea});yl+=6;
  ['Predict: before each roll, write the probability of calm weather.','Expected value: the average £ a pot earns in the bay and at sea.','Compare one die with two dice: which forecast is riskiest?'].forEach(t=>{A.text('•  '+t,M,yl,{size:9.5});yl+=5});
  const x2=156;let yr=y;A.text('Money made and lost (£ per pot)',x2,yr,{size:11.5,bold:true,color:K.sea});yr+=6;
- [['','Calm','Stormy'],['Shore','£0','£0'],['Bay',money(c.r.bayC),money(c.r.bayS)],['Sea',money(c.r.seaC),money(c.r.seaS)+(c.sink?' and the pot sinks':'')]].forEach((rw,ri)=>{rw.forEach((v,ci)=>A.text(v,x2+[0,24,48][ci],yr,{size:10,bold:ri===0||ci===0}));yr+=5});
+ [['','Calm','Stormy'],['Shore','£0','£0'],['Bay',money(c.r.bayC),money(c.r.bayS)],['Sea',money(c.r.seaC),money(c.r.seaS)+(c.sink?' and the pot sinks':' and half are lost')]].forEach((rw,ri)=>{rw.forEach((v,ci)=>A.text(v,x2+[0,24,48][ci],yr,{size:10,bold:ri===0||ci===0}));yr+=5});
  yr+=4;A.text(`Weather chart (${c.dice===2?'two dice added':'one die'})`,x2,yr,{size:11.5,bold:true,color:K.sea});yr+=6;const ev=anyEv(c);
  [c.forecast?'Forecast':'','Calm','Stormy',...(ev?['Event']:[])].forEach((h,k)=>A.text(h,x2+k*24,yr,{size:9.5,bold:true}));yr+=5;
  (c.forecast?[1,2,3,4,5,6]:[1]).forEach(f=>{const r=ranges(c,f);[c.forecast?String(f):'Any day',r.C,r.S,...(ev?[r.X]:[])].forEach((v,k)=>A.text(v,x2+k*24,yr,{size:9.5,bold:k===0}));yr+=4.8});
@@ -5308,7 +5320,7 @@ window.__lp={resolve,weatherOf,probs,ranges,S,mk,PRESETS};
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lobster Pots — solo</title>
-<meta name="claude:search" content="A single-player Lobster Pots maths game for students on their own device. Buy and place pots on the shore, in the bay or at sea, roll the weather, pick lottery numbers, then work out the end-of-day bank to earn a bonus, with a day book, probability hints and an end-of-season chart. Styled in deep sea teal, sand and lobster coral.">
+<meta name="claude:search" content="A single-player Lobster Pots maths game for students on their own device. Buy and place pots on the shore, in the bay or at sea, roll the weather, pick lottery numbers, pay a mid-game tax, then work out the end-of-day bank to earn a bonus, with a day book, probability hints and an end-of-season chart. Styled in deep sea teal, sand and lobster coral.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -5553,10 +5565,11 @@ button,select,input{font:inherit;color:inherit}
      <div class="rates"><span></span><span>Calm £ per pot</span><span>Stormy £ per pot</span>
        <span>Bay</span><input type="number" min="0" max="20" data-r="bayC" aria-label="Bay calm"><input type="number" min="0" max="20" data-r="bayS" aria-label="Bay stormy">
        <span>Sea</span><input type="number" min="0" max="20" data-r="seaC" aria-label="Sea calm"><input type="number" min="0" max="20" data-r="seaS" aria-label="Sea stormy"></div>
-     <label class="chk"><input type="checkbox" data-b="sink"> Storms sink every pot at sea</label>
+     <label class="chk"><input type="checkbox" data-b="sink"> Storms sink every pot at sea (otherwise half are lost)</label>
      <div class="row"><label for="o_price">Price of a new pot (£)</label><input type="number" id="o_price" data-k="price" min="1" max="10"></div>
      <div class="row"><label for="o_resale">Pots sell back for (£ each)<small>At the end of the game</small></label><input type="number" id="o_resale" data-k="resale" min="0" max="10"></div>
      <div class="row"><label for="o_fuel">Boat fuel (£ per day)<small>Paid on any day pots go to bay or sea</small></label><input type="number" id="o_fuel" data-k="fuel" min="0" max="20"></div>
+     <div class="row"><span class="lbl">Mid-game tax<small>On the middle day, roll a die and pay that × pots owned</small></span><div class="seg" data-k="tax"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
      <div class="row"><label for="o_int">Friday interest (%)<small>Added to the bank every Friday, rounded down</small></label><input type="number" id="o_int" data-k="interest" min="0" max="50"></div>
    </div>
    <div class="card"><h3>Lottery</h3>
@@ -5652,6 +5665,8 @@ const money=v=>(v<0?'−£':'£')+Math.abs(v);
 const DAYN=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const wd=(i,c)=>(c||C()).weekends?i%7:i%5;
 const dayName=(i,c)=>DAYN[wd(i,c)];
+const taxDay=c=>Math.ceil(c.days/2)-1;
+const isTaxDay=(c,i)=>!!c.tax&&i===taxDay(c);
 const isLotto=(c,i)=>!!c.lotto&&(c.lottoDays||[]).includes(wd(i,c));
 const ldText=c=>{const a=(c.lottoDays||[]).filter(i=>c.weekends||i<5).sort().map(i=>DAYN[i]+'s');return a.length>1?a.slice(0,-1).join(', ')+' and '+a.at(-1):a[0]||'no days'};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -5675,7 +5690,7 @@ const PAY={balanced:{n:'Balanced (recommended): bay £1/£2, sea £4/£0',r:{bay
  steady:{n:'Steady: bay £2/£1, sea £4/£0',r:{bayC:2,bayS:1,seaC:4,seaS:0},sink:false},
  risky:{n:'High risk: bay £1/£1, sea £5 — storms sink sea pots',r:{bayC:1,bayS:1,seaC:5,seaS:0},sink:true},
  generous:{n:'Generous: bay £2/£2, sea £5/£1',r:{bayC:2,bayS:2,seaC:5,seaS:1},sink:false}};
-const BASE={forecast:1,dice:1,days:10,ev:{thief:1,rare:1,raid:1,hike:1,gale:1,severe:1},r:{bayC:1,bayS:2,seaC:4,seaS:0},sink:false,startPots:20,startCash:0,price:5,resale:2,bayCap:20,maxPots:0,fuel:0,interest:0,hints:1,check:1,bonus:10,weekends:0,wt:{},lotto:0,lottoPrize:50,lottoCost:0,lottoDays:[2,5]};
+const BASE={forecast:1,dice:1,days:10,ev:{thief:1,rare:1,raid:1,hike:1,gale:1,severe:1},r:{bayC:1,bayS:2,seaC:4,seaS:0},sink:false,startPots:20,startCash:0,price:5,resale:2,bayCap:20,maxPots:0,fuel:0,interest:0,hints:1,check:1,bonus:10,tax:1,weekends:0,wt:{},lotto:0,lottoPrize:50,lottoCost:0,lottoDays:[2,5]};
 const PRESETS={
  simple:{n:'Simple',d:'Two weeks (14 days incl. weekends), no forecast, one die, no special events, lottery on Wednesdays and Saturdays.',c:{forecast:0,dice:1,days:14,weekends:1,ev:{},lotto:1}},
  classic:{n:'Classic',d:'Forecast, one die, ten days, all six events, balanced money values.',c:{}},
@@ -5699,7 +5714,7 @@ const waysOf=(c,v)=>c.dice===2?6-Math.abs(v-7):1;
 function probs(c,f,rw){const ways=c.dice===2?[...Array(11)].map((_,i)=>({v:i+2,w:6-Math.abs(i-5)})):[...Array(6)].map((_,i)=>({v:i+1,w:1}));
  const tot=c.dice===2?36:6,p={C:0,S:0,X:0};ways.forEach(o=>p[weatherOf(c,f,o.v,rw)]+=o.w);return{p,tot}}
 const W={C:'Calm',S:'Stormy',X:'Special event'};
-function resolve(c,st,dec,wRoll,sRoll){
+function resolve(c,st,dec,wRoll,sRoll,tRoll){
  const price=c.price*(st.hike?2:1),cost=dec.buy*price,out=dec.bay+dec.sea,fuel=out>0?c.fuel:0;
  const row={day:st.day,f:st.f,wRoll,sRoll:null,startCash:st.cash,startPots:st.pots,buy:dec.buy,cost,fuel,shore:dec.shore,bay:dec.bay,sea:dec.sea,eb:0,es:0,lost:0,stolen:0,int:0,ev:null,note:'',lotto:null,ticket:0,prize:0};
  const ticket=isLotto(c,st.day)&&dec.lotto!=null?c.lottoCost:0;row.ticket=ticket;
@@ -5708,7 +5723,7 @@ function resolve(c,st,dec,wRoll,sRoll){
  if(w==='X'){row.sRoll=sRoll;ev=EVENTS[sRoll-1];if(!c.ev[ev.id]){row.note=`${ev.n} is not in play, so it is calm.`;ev=null;w='C'}}
  const R=c.r;
  if(w==='C'){row.eb=dec.bay*R.bayC;row.es=dec.sea*R.seaC}
- else if(w==='S'){row.eb=dec.bay*R.bayS;row.es=dec.sea*R.seaS;if(c.sink&&dec.sea){row.lost=dec.sea;row.note=`The storm sank ${dec.sea} pot${dec.sea>1?'s':''} at sea.`}}
+ else if(w==='S'){row.eb=dec.bay*R.bayS;row.es=dec.sea*R.seaS;const L=c.sink?dec.sea:Math.floor(dec.sea/2);if(L){row.lost=L;row.note=c.sink?`The storm sank all ${dec.sea} pot${dec.sea>1?'s':''} at sea.`:`The storm destroyed half the pots at sea: ${L} of ${dec.sea}.`}}
  else{row.ev=ev.id;
   if(['thief','rare','raid','hike'].includes(ev.id)){row.eb=dec.bay*R.bayC;row.es=dec.sea*R.seaC}
   if(ev.id==='thief')row.lost=dec.shore;
@@ -5720,11 +5735,12 @@ function resolve(c,st,dec,wRoll,sRoll){
  row.w=w;cash+=row.eb+row.es;pots-=row.lost;
  if(isLotto(c,st.day)&&dec.lotto!=null){row.lotto=dec.lotto;if(wRoll===dec.lotto){row.prize=c.lottoPrize;cash+=row.prize}}
  if(c.interest>0&&wd(st.day,c)===4&&cash>0){row.int=Math.floor(cash*c.interest/100);cash+=row.int}
+ if(isTaxDay(c,st.day)){row.taxRoll=tRoll||1;row.taxDue=row.taxRoll*pots;row.tax=Math.min(Math.max(cash,0),row.taxDue);cash-=row.tax}
  row.endCash=cash;row.endPots=pots;return{row,next:{day:st.day+1,cash,pots,hike,f:null}}}
 function explain(c,row){const L=[];const w=row.w,R=c.r,ev=row.ev&&EVENTS.find(e=>e.id===row.ev);
  if(ev)L.push(ev.fx);
  if(w==='C'||(ev&&['thief','rare','raid','hike'].includes(ev.id)))L.push(`Bay pots earn ${money(R.bayC)} each, sea pots ${money(R.seaC)} each${ev&&ev.id==='rare'?', then double it':''}.`);
- if(w==='S')L.push(`Bay pots earn ${money(R.bayS)} each, sea pots ${money(R.seaS)} each.${c.sink?' Every pot at sea sinks.':''}`);
+ if(w==='S')L.push(`Bay pots earn ${money(R.bayS)} each, sea pots ${money(R.seaS)} each.${c.sink?' Every pot at sea sinks.':' Half the pots at sea (rounded down) are destroyed.'}`);
  if(row.note&&!row.ev)L.push(row.note);
  if(c.interest>0&&wd(row.day,c)===4)L.push(`It's Friday: add ${c.interest}% interest to your bank (round down).`);
  return L.join(' ')}
@@ -5747,8 +5763,8 @@ function stripSVG(w,counts){const storm=w==='S'||w==='X';const sky=w?(storm?'#5d
  <path d="M0 70 Q 90 58 160 74 L160 140 L0 140z" fill="#d9c08a"/>${wave(storm?72:76,'#4aa3a2',storm?7:3)}<rect x="360" y="${storm?66:72}" width="240" height="80" fill="#1d5a6c"/>${storm?'<path d="M360 66 q 20 -10 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0" fill="#1d5a6c"/>':''}
  <path d="M360 70 v70" stroke="rgba(255,255,255,.35)" stroke-dasharray="4 4"/>${lab(70,'Shore',counts&&counts.shore)}${lab(255,'Bay',counts&&counts.bay)}${lab(480,'Sea',counts&&counts.sea)}</svg>`}
 function chancesHTML(c,f,rw){const {p,tot}=probs(c,f,rw);return `<div class="chances" role="img" aria-label="Chances">`+['C','S','X'].filter(k=>p[k]).map(k=>`<span class="c-${k}" style="width:${100*p[k]/tot}%">${k==='X'?'Event':W[k]} ${p[k]}/${tot}</span>`).join('')+'</div>'}
-function ratesHTML(c){return `<table style="width:100%;border-collapse:collapse;font-size:15px"><tr><th style="text-align:left"></th><th>Calm</th><th>Stormy</th></tr><tr><td><b>Shore</b></td><td>£0</td><td>£0</td></tr><tr><td><b>Bay</b></td><td>${money(c.r.bayC)}</td><td>${money(c.r.bayS)}</td></tr><tr><td><b>Sea</b></td><td>${money(c.r.seaC)}</td><td>${money(c.r.seaS)}${c.sink?' and the pot sinks':''}</td></tr></table>
- <p style="font-size:14px;margin:8px 0 0;opacity:.85">New pots ${money(c.price)} each · sell back at the end for ${money(c.resale)}${c.fuel?` · fuel ${money(c.fuel)} a day`:''}${c.interest?` · ${c.interest}% interest on Fridays`:''}${c.bayCap?` · bay holds ${c.bayCap}`:''}${c.maxPots?` · own at most ${c.maxPots}`:''}${c.lotto?` · lottery on ${ldText(c)}: match the roll to win ${money(c.lottoPrize)}${c.lottoCost?` (ticket ${money(c.lottoCost)})`:''}`:''}</p>`}
+function ratesHTML(c){return `<table style="width:100%;border-collapse:collapse;font-size:15px"><tr><th style="text-align:left"></th><th>Calm</th><th>Stormy</th></tr><tr><td><b>Shore</b></td><td>£0</td><td>£0</td></tr><tr><td><b>Bay</b></td><td>${money(c.r.bayC)}</td><td>${money(c.r.bayS)}</td></tr><tr><td><b>Sea</b></td><td>${money(c.r.seaC)}</td><td>${money(c.r.seaS)}${c.sink?' and the pot sinks':', and lose half'}</td></tr></table>
+ <p style="font-size:14px;margin:8px 0 0;opacity:.85">New pots ${money(c.price)} each · sell back at the end for ${money(c.resale)}${c.fuel?` · fuel ${money(c.fuel)} a day`:''}${c.interest?` · ${c.interest}% interest on Fridays`:''}${c.bayCap?` · bay holds ${c.bayCap}`:''}${c.maxPots?` · own at most ${c.maxPots}`:''}${c.tax?` · tax at the end of day ${taxDay(c)+1}`:''}${c.lotto?` · lottery on ${ldText(c)}: match the roll to win ${money(c.lottoPrize)}${c.lottoCost?` (ticket ${money(c.lottoCost)})`:''}`:''}</p>`}
 
 /* ---------------- state ---------------- */
 const KEY='lobster-pots-'+MODE+'-v1';
@@ -5762,7 +5778,7 @@ if(!S.v3){const clsBusy=S.cls&&(S.cls.days.length||(S.cls.cur&&(S.cls.cur.f||S.c
  if(!clsBusy&&!soloBusy){S.cfg=mk(PRESETS.simple.c);S.preset='simple';S.solo=null;if(S.cls)S.cls.cur=null}}S.v3=1;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const C=()=>S.cfg;
-function cfgSummary(c){return `${c.days} days${c.weekends?' incl. weekends':''} · ${c.forecast?'forecast':'no forecast'} · ${c.dice} ${c.dice===2?'dice':'die'} · ${anyEv(c)?EVENTS.filter(e=>c.ev[e.id]).length+' events':'no events'}${c.lotto?' · lottery':''}${isCustomWt(c)?' · custom chart':''}`}
+function cfgSummary(c){return `${c.days} days${c.weekends?' incl. weekends':''} · ${c.forecast?'forecast':'no forecast'} · ${c.dice} ${c.dice===2?'dice':'die'} · ${anyEv(c)?EVENTS.filter(e=>c.ev[e.id]).length+' events':'no events'}${c.lotto?' · lottery':''}${c.tax?' · tax':''}${isCustomWt(c)?' · custom chart':''}`}
 
 /* ---------------- routing ---------------- */
 const VIEWS=MODE==='class'?[['display','Display'],['print','Print sheets'],['settings','Settings'],['rules','Rules']]:[['solo','Play'],['settings','Settings'],['rules','Rules']];
@@ -5840,6 +5856,8 @@ function rulesData(c){const steps=[];
  steps.push(`Roll ${c.dice===2?'two dice and add them':'one die'} for the weather and look it up on the weather chart.`+(anyEv(c)?' A special event means roll one more die for the event.':''));
  steps.push('Work out what you earned and any pots you lost, then write the day in your record.');
  if(c.lotto)steps.push(`Lottery on ${ldText(c)}: before the weather roll, pick a number from ${LO(c)} to ${HI(c)}${c.lottoCost?` and pay ${money(c.lottoCost)} for a ticket`:''}. If the weather roll lands on your number, you win ${money(c.lottoPrize)}.`);
+ steps.push(c.sink?'In a storm, every pot at sea sinks.':'In a storm, half your pots at sea (rounded down) are destroyed.');
+ if(c.tax)steps.push(`Tax day: at the end of day ${taxDay(c)+1}, roll a die and pay that many pounds for every pot you own. If you can't pay it all, pay what you have.`);
  if(c.interest)steps.push(`Every Friday, after the catch, add ${c.interest}% interest to your bank (round down).`);
  steps.push(`After the last day, sell your pots back for ${money(c.resale)} each. Add that to your bank: that total is your final score, and the highest total wins.`);
  return steps}
@@ -5851,7 +5869,8 @@ function renderRules(){const c=C();
  <h3>Ideas to add or take away</h3><ul>
  <li><b>Simple start:</b> turn the forecast and events off for a first go, then add them back.</li>
  <li><b>Two dice:</b> compare the chances with one die. Which forecast is riskiest now?</li>
- <li><b>Risky sea:</b> storms sink pots at sea, so sea pots must earn more.</li>
+ <li><b>Risky sea:</b> make storms sink every pot at sea, not just half.</li>
+ <li><b>Tax:</b> switch the mid-game tax off for a gentler game.</li>
  <li><b>Running costs:</b> fuel each day pots go out; a bay limit forces some pots to sea.</li>
  <li><b>Savings:</b> Friday interest rewards keeping money in the bank instead of buying pots.</li>
  <li><b>Prediction:</b> before each roll, students write the probability of calm for that forecast.</li>
@@ -5866,7 +5885,7 @@ function renderDisplay(){const c=C(),cur=curC(),dayN=cur?cur.day:c.days;
  if(!cur){$('#dDay').textContent='End of the season';$('#dDayOf').textContent=`${c.days} days played`;$('#dStrip').innerHTML=stripSVG(null);$('#dSteps').innerHTML='';$('#dDice').innerHTML='';
   $('#dW').className='w';$('#dW').textContent='Sell your pots';$('#dP').textContent=`Sell every pot you own for ${money(c.resale)} each and add it to your bank. That total is your final score. The highest total wins!`;
   $('#dActs').innerHTML='<button class="btn primary big" id="aNew2">Play again</button>';$('#aNew2').onclick=()=>$('#dNew').click();$('#dTimer').style.display='none';renderRef();renderLog();return}
- $('#dDay').textContent=`Day ${dayN+1} · ${dayName(dayN,c)}`;$('#dDayOf').textContent=`of ${c.days}${isLotto(c,dayN)?' · Lottery day':''}`;
+ $('#dDay').textContent=`Day ${dayN+1} · ${dayName(dayN,c)}`;$('#dDayOf').textContent=`of ${c.days}${isLotto(c,dayN)?' · Lottery day':''}${isTaxDay(c,dayN)?' · Tax day':''}`;
  $('#dStrip').innerHTML=stripSVG(cur.phase==='done'?cur.w:null);
  const steps=[...(c.forecast?[['start','Forecast']]:[]),['decide','Buy and place pots'],['done','Weather']];const idx=steps.findIndex(s=>s[0]===cur.phase);
  $('#dSteps').innerHTML=steps.map((s,i)=>`<b class="${i===idx?'on':i<idx?'done':''}">${i+1}. ${s[1]}</b>`).join('');
@@ -5874,21 +5893,21 @@ function renderDisplay(){const c=C(),cur=curC(),dayN=cur?cur.day:c.days;
  const W1=$('#dW'),P=$('#dP'),A=$('#dActs');
  if(cur.phase==='start'){ if(!$('#dDice').querySelector('.rolling'))$('#dDice').innerHTML=dieSVG(0,'','#f7f6f1');W1.className='w';W1.textContent='Forecast';P.textContent='Roll the forecast die to see which row of the weather chart applies today.';A.innerHTML='<button class="btn primary big" id="aF">Roll forecast</button>';$('#aF').onclick=rollForecast}
  else if(cur.phase==='decide'){ $('#dDice').innerHTML=c.forecast?dieSVG(cur.f,'','#f7f6f1'):'';W1.className='w';W1.textContent=c.forecast?`Forecast ${cur.f}`:'Make your decisions';
-  const tr=todayRow(c,cur),r=ranges(c,cur.f||1,tr),changed=tr!==rowOf(c,cur.f||1),ev=anyEv(c);P.innerHTML=`Buy pots and place them on the shore, in the bay or at sea. Today: calm ${r.C}, stormy ${r.S}${ev&&r.X!=='—'?`, special event ${r.X}`:''}.<div style="margin-top:10px">${chancesHTML(c,cur.f||1,tr)}</div>${isLotto(c,cur.day)?`<div class="lotto"><b>Lottery day!</b> Pick a number from ${LO(c)} to ${HI(c)} and write it in your Lottery column${c.lottoCost?` (ticket ${money(c.lottoCost)})`:''}. If the weather roll lands on it, you win ${money(c.lottoPrize)}.</div>`:''}`;
+  const tr=todayRow(c,cur),r=ranges(c,cur.f||1,tr),changed=tr!==rowOf(c,cur.f||1),ev=anyEv(c);P.innerHTML=`Buy pots and place them on the shore, in the bay or at sea. Today: calm ${r.C}, stormy ${r.S}${ev&&r.X!=='—'?`, special event ${r.X}`:''}.<div style="margin-top:10px">${chancesHTML(c,cur.f||1,tr)}</div>${isLotto(c,cur.day)?`<div class="lotto"><b>Lottery day!</b> Pick a number from ${LO(c)} to ${HI(c)} and write it in your Lottery column${c.lottoCost?` (ticket ${money(c.lottoCost)})`:''}. If the weather roll lands on it, you win ${money(c.lottoPrize)}.</div>`:''}${isTaxDay(c,cur.day)?`<div class="lotto"><b>Tax day!</b> After today's catch, a tax die is rolled. Everyone pays that many pounds for every pot they own. Pots you lose today don't count.</div>`:''}`;
   P.insertAdjacentHTML('beforeend',`<div class="pick"><div class="pickh">Set today's dice <span>tap a ${c.dice===2?'total':'die'} to change it</span></div><div class="tiles ${c.dice===2?'d2':''}">${[...tr].map((L,i)=>{const LL=L==='X'&&!ev?'S':L,v=i+LO(c);return `<button class="tile ${LL}" data-ti="${i}" aria-label="${v}: ${W[LL]}">${c.dice===2?`<b>${v}</b>`:dieSVG(v,'tdie')}<span>${LL==='X'?'Event':W[LL]}</span></button>`}).join('')}</div>
   <div class="pickf"><button class="btn primary big" id="aW">Roll weather (${c.dice===2?'2 dice':'1 die'})</button>${changed?`<button class="btn ghost" id="todayReset">Back to ${c.forecast?'forecast '+cur.f+' chart':'the chart'}</button>`:''}</div></div>`);
   A.innerHTML='';$('#aW').onclick=rollWeather}
- else{ $('#dDice').innerHTML=(c.forecast?`<div style="text-align:center;font-size:13px;opacity:.75">${dieSVG(cur.f,'small','#f7f6f1')}<div>forecast</div></div>`:'')+cur.dice.map(v=>dieSVG(v)).join('')+(cur.sRoll?`<div style="text-align:center;font-size:13px">${dieSVG(cur.sRoll,'small','#e8533a')}<div>event</div></div>`:'');
+ else{ $('#dDice').innerHTML=(c.forecast?`<div style="text-align:center;font-size:13px;opacity:.75">${dieSVG(cur.f,'small','#f7f6f1')}<div>forecast</div></div>`:'')+cur.dice.map(v=>dieSVG(v)).join('')+(cur.sRoll?`<div style="text-align:center;font-size:13px">${dieSVG(cur.sRoll,'small','#e8533a')}<div>event</div></div>`:'')+(cur.taxRoll?`<div style="text-align:center;font-size:13px">${dieSVG(cur.taxRoll,'small','#f0b43c')}<div>tax</div></div>`:'');
   const ev=cur.ev&&EVENTS.find(e=>e.id===cur.ev);const sum=cur.dice.reduce((a,b)=>a+b,0);
   W1.className='w '+cur.w;W1.textContent=ev?ev.n:W[cur.w];
-  P.textContent=(c.dice===2?`Rolled ${cur.dice[0]} + ${cur.dice[1]} = ${sum}. `:`Rolled ${sum}. `)+explain(c,{w:cur.w,ev:cur.ev,day:cur.day,note:cur.note||''})+(isLotto(c,cur.day)?` Lottery: the winning number is ${sum}. Anyone who picked ${sum} wins ${money(c.lottoPrize)}.`:'');
+  P.textContent=(c.dice===2?`Rolled ${cur.dice[0]} + ${cur.dice[1]} = ${sum}. `:`Rolled ${sum}. `)+explain(c,{w:cur.w,ev:cur.ev,day:cur.day,note:cur.note||''})+(isLotto(c,cur.day)?` Lottery: the winning number is ${sum}. Anyone who picked ${sum} wins ${money(c.lottoPrize)}.`:'')+(cur.taxRoll?` Tax: the tax die shows ${cur.taxRoll}, so pay £${cur.taxRoll} for every pot you own (pay what you can if you can't afford it all).`:'');
   A.innerHTML=`<button class="btn primary big" id="aN">${cur.day+1>=c.days?'Finish the season':'Next day'}</button>`;$('#aN').onclick=nextDay}
  renderRef();renderLog()}
 function renderRef(){const c=C(),cur=S.cls.cur;
  $('#dRef').innerHTML=`<h3>Money made and lost</h3>${ratesHTML(c)}<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:16px"><h3 style="margin:0">Weather chart${c.dice===2?' (two dice added)':''}${isCustomWt(c)?' · custom':''}</h3></div><div style="height:8px"></div>${weatherTableHTML(c,cur&&c.forecast&&cur.f?cur.f:-1)}`+(anyEv(c)?`<h3>Special events</h3><div class="ev">${EVENTS.filter(e=>c.ev[e.id]).map(e=>`<div class="${cur&&cur.ev===e.id?'hl':''}"><b>${EVENTS.indexOf(e)+1}</b><span><b>${e.n}:</b> ${esc(e.fx)}</span></div>`).join('')}</div>`:'')}
 function renderLog(){const c=C(),rows=S.cls.days;
  if(!rows.length){$('#dLog').innerHTML='<div class="empty">No days played yet.</div>';return}
- $('#dLog').innerHTML=`<table><tr><th>Day</th>${c.forecast?'<th>Forecast</th>':''}<th>Weather roll</th><th>Weather</th><th>Event roll</th>${c.lotto?'<th>Lottery</th>':''}</tr>`+rows.map((r,i)=>`<tr><td>${i+1}. ${dayName(i,c)}</td>${c.forecast?`<td>${r.f}</td>`:''}<td>${r.dice.join(' + ')}${r.dice.length>1?' = '+r.dice.reduce((a,b)=>a+b,0):''}</td><td><span class="tag ${r.w}">${r.ev?EVENTS.find(e=>e.id===r.ev).n:W[r.w]}</span></td><td>${r.sRoll||''}</td>${c.lotto?`<td>${isLotto(c,i)?'wins on '+r.dice.reduce((a,b)=>a+b,0):''}</td>`:''}</tr>`).join('')+'</table>'}
+ $('#dLog').innerHTML=`<table><tr><th>Day</th>${c.forecast?'<th>Forecast</th>':''}<th>Weather roll</th><th>Weather</th><th>Event roll</th>${c.lotto?'<th>Lottery</th>':''}${c.tax?'<th>Tax roll</th>':''}</tr>`+rows.map((r,i)=>`<tr><td>${i+1}. ${dayName(i,c)}</td>${c.forecast?`<td>${r.f}</td>`:''}<td>${r.dice.join(' + ')}${r.dice.length>1?' = '+r.dice.reduce((a,b)=>a+b,0):''}</td><td><span class="tag ${r.w}">${r.ev?EVENTS.find(e=>e.id===r.ev).n:W[r.w]}</span></td><td>${r.sRoll||''}</td>${c.lotto?`<td>${isLotto(c,i)?'wins on '+r.dice.reduce((a,b)=>a+b,0):''}</td>`:''}${c.tax?`<td>${r.taxRoll?r.taxRoll+' (£'+r.taxRoll+' a pot)':''}</td>`:''}</tr>`).join('')+'</table>'}
 let rolling=false;
 const todayRow=(c,cur)=>cur.today&&cur.today.length===HI(c)-LO(c)+1?cur.today:rowOf(c,cur.f||1);
 async function rollForecast(){if(rolling)return;rolling=true;$('#aF').disabled=true;const [f]=await rollInto($('#dDice'),1,'#f7f6f1');const cur=curC();cur.f=f;cur.phase='decide';save();rolling=false;renderDisplay()}
@@ -5896,12 +5915,13 @@ async function rollWeather(){if(rolling)return;rolling=true;stopTimer();const c=
  const dice=await rollInto($('#dDice'),c.dice);const sum=dice.reduce((a,b)=>a+b,0);const tr=todayRow(c,cur);cur.today=tr;let w=weatherOf(c,cur.f||1,sum,tr),ev=null,sRoll=null,note='';
  if(w==='X'){$('#dW').className='w X';$('#dW').textContent='Special event!';$('#dP').textContent='Roll for the event…';await wait(700);const box=document.createElement('div');box.className='dice';$('#dDice').append(box);
   [sRoll]=await rollInto(box,1,'#e8533a');const e=EVENTS[sRoll-1];if(c.ev[e.id])ev=e.id;else{w='C';note=`${e.n} is not in play, so it is calm.`}}
- Object.assign(cur,{dice,sRoll,w,ev,note,phase:'done'});save();rolling=false;renderDisplay()}
-function nextDay(){const cur=S.cls.cur;S.cls.days.push({f:cur.f,dice:cur.dice,sRoll:cur.sRoll,w:cur.w,ev:cur.ev,today:cur.today});S.cls.cur=null;save();renderDisplay()}
+ let taxRoll=null;if(isTaxDay(c,cur.day)){$('#dW').className='w';$('#dW').textContent='Tax day!';$('#dP').textContent='Rolling the tax die…';await wait(800);const tb=document.createElement('div');tb.className='dice';$('#dDice').append(tb);[taxRoll]=await rollInto(tb,1,'#f0b43c');await wait(300)}
+ Object.assign(cur,{dice,sRoll,w,ev,note,taxRoll,phase:'done'});save();rolling=false;renderDisplay()}
+function nextDay(){const cur=S.cls.cur;S.cls.days.push({f:cur.f,dice:cur.dice,sRoll:cur.sRoll,w:cur.w,ev:cur.ev,today:cur.today,taxRoll:cur.taxRoll});S.cls.cur=null;save();renderDisplay()}
 $('#dUndo').onclick=()=>{if(rolling)return;const cur=S.cls.cur,c=C();
- if(cur&&cur.phase==='done'){Object.assign(cur,{dice:null,sRoll:null,w:null,ev:null,phase:'decide'})}
+ if(cur&&cur.phase==='done'){Object.assign(cur,{dice:null,sRoll:null,w:null,ev:null,taxRoll:null,phase:'decide'})}
  else if(cur&&cur.phase==='decide'&&c.forecast){cur.f=null;cur.phase='start'}
- else if(S.cls.days.length){const r=S.cls.days.pop();S.cls.cur={day:S.cls.days.length,f:r.f,dice:r.dice,sRoll:r.sRoll,w:r.w,ev:r.ev,phase:'done'}}
+ else if(S.cls.days.length){const r=S.cls.days.pop();S.cls.cur={day:S.cls.days.length,f:r.f,dice:r.dice,sRoll:r.sRoll,w:r.w,ev:r.ev,taxRoll:r.taxRoll,today:r.today,phase:'done'}}
  save();renderDisplay()};
 $('#dNew').onclick=async()=>{if(rolling)return;if((S.cls.days.length||(S.cls.cur&&(S.cls.cur.f||S.cls.cur.dice)))&&!await ask('Start a new game?',"This clears the ship's log.",'New game'))return;S.cls={days:[],cur:null};save();renderDisplay()};
 let tInt=null;function stopTimer(){clearInterval(tInt);tInt=null;$('#tT').textContent='';$('#tGo').textContent='Start'}
@@ -5924,15 +5944,15 @@ function renderSolo(){if(!S.solo)newSolo();const G=S.solo,c=G.cfg,st=G.st;
 function renderDecide(m,head){const G=S.solo,c=G.cfg,st=G.st,d=G.dec;const price=c.price*(st.hike?2:1);
  const maxBuy=Math.max(0,Math.min(Math.floor((st.cash)/price),c.maxPots?c.maxPots-st.pots:999));
  const f=st.f||1,r=ranges(c,f),{p,tot}=probs(c,f);
- let hint='';if(c.hints){const pc=p.C/(p.C+p.S||1),ps=1-pc;const eb=(pc*c.r.bayC+ps*c.r.bayS),es=(pc*c.r.seaC+ps*(c.sink?c.r.seaS-c.price:c.r.seaS));
-  hint=`<div class="note">Ignoring special events, one pot is expected to earn about <b>£${eb.toFixed(2)}</b> in the bay and <b>${es<0?'−':''}£${Math.abs(es).toFixed(2)}</b> at sea today${c.sink?' (counting a sunk pot as a loss of its price)':''}.</div>`}
+ let hint='';if(c.hints){const pc=p.C/(p.C+p.S||1),ps=1-pc;const eb=(pc*c.r.bayC+ps*c.r.bayS),es=(pc*c.r.seaC+ps*(c.r.seaS-(c.sink?c.price:c.price/2)));
+  hint=`<div class="note">Ignoring special events, one pot is expected to earn about <b>£${eb.toFixed(2)}</b> in the bay and <b>${es<0?'−':''}£${Math.abs(es).toFixed(2)}</b> at sea today (counting a lost pot as a loss of its price).</div>`}
  m.innerHTML=head+`${c.forecast?`<div style="display:flex;gap:16px;align-items:center;margin-top:12px">${dieSVG(st.f,'small')}<div><b>Forecast ${st.f}</b><br><span style="color:var(--mute)">Calm ${r.C} · Stormy ${r.S}${anyEv(c)&&r.X!=='—'?` · Event ${r.X}`:''}</span></div></div>`:`<p style="color:var(--mute);margin:12px 0 0">Weather roll: calm ${r.C} · stormy ${r.S}${anyEv(c)&&r.X!=='—'?` · event ${r.X}`:''}</p>`}
  ${c.hints?`<div style="margin-top:12px">${chancesHTML(c,f)}</div>`:''}${hint}
  <div class="sec"><h3>1. Buy pots</h3><div class="qty"><div class="nm"><b>New pots</b><small>${money(price)} each${st.hike?' (price hike!)':''} · you can afford ${maxBuy}</small></div>${spin('buy',d.buy,0,maxBuy)}</div></div>
  <div class="sec"><h3>2. Place your ${st.pots+d.buy} pots</h3>
   <div class="qty"><div class="nm"><b>Shore</b><small>Safe, earns nothing</small></div><div style="font-family:Fraunces,serif;font-weight:800;font-size:26px;padding-right:56px" id="shoreN">${d.shore}</div></div>
   <div class="qty"><div class="nm"><b>Bay</b><small>Calm ${money(c.r.bayC)} · stormy ${money(c.r.bayS)}${c.bayCap?` · max ${c.bayCap}`:''}</small></div>${spin('bay',d.bay,0,c.bayCap?Math.min(c.bayCap,st.pots+d.buy):st.pots+d.buy)}</div>
-  <div class="qty"><div class="nm"><b>Sea</b><small>Calm ${money(c.r.seaC)} · stormy ${money(c.r.seaS)}${c.sink?', pots sink':''}</small></div>${spin('sea',d.sea,0,st.pots+d.buy)}</div></div>
+  <div class="qty"><div class="nm"><b>Sea</b><small>Calm ${money(c.r.seaC)} · stormy ${money(c.r.seaS)}${c.sink?', pots sink':', lose half'}</small></div>${spin('sea',d.sea,0,st.pots+d.buy)}</div></div>
  ${isLotto(c,st.day)?`<div class="sec"><h3>3. Lottery day</h3><div class="qty"><div class="nm"><b>Your lucky number</b><small>If the weather roll lands on it you win ${money(c.lottoPrize)}${c.lottoCost?` · ticket ${money(c.lottoCost)}`:''}</small></div><select id="lotSel" aria-label="Lottery number" style="min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;font-size:16px"><option value="">${c.lottoCost?'Not playing':'Choose…'}</option>${[...Array(HI(c)-LO(c)+1)].map((_,i)=>`<option value="${i+LO(c)}" ${d.lotto===i+LO(c)?'selected':''}>${i+LO(c)}</option>`).join('')}</select></div><div id="lotNote"></div></div>`:''}
  <div id="dNote"></div><div style="margin-top:16px"><button class="btn primary big" id="sSail" style="width:100%">Set sail and roll the weather</button></div>`;
  m.querySelectorAll('.spin').forEach(sp=>{const k=sp.dataset.k,inp=sp.querySelector('input');const set=v=>{setDec(k,v)};sp.querySelector('[data-a=m]').onclick=()=>set(+inp.value-1);sp.querySelector('[data-a=p]').onclick=()=>set(+inp.value+1);inp.onchange=()=>set(parseInt(inp.value)||0)});
@@ -5956,8 +5976,9 @@ function checkDecide(){const G=S.solo,c=G.cfg,st=G.st,d=G.dec;const price=c.pric
  n.innerHTML=`<div class="note ${bad?'bad':''}">${bad||`Pots ${money(cost)}${c.fuel?` · fuel ${money(fuel)}`:''}${tk?` · ticket ${money(tk)}`:''} · bank after buying: <b>${money(left)}</b>`}</div>`;$('#sSail').disabled=!!bad}
 async function sail(){const G=S.solo,c=G.cfg;$('#sSail').disabled=true;const m=$('#sMain');
  m.insertAdjacentHTML('beforeend','<div class="dice" id="sRoll" style="margin-top:16px"></div>');const dice=await rollInto($('#sRoll'),c.dice);const sum=dice.reduce((a,b)=>a+b,0);
- let sRoll=null;if(weatherOf(c,G.st.f||1,sum)==='X'){m.insertAdjacentHTML('beforeend','<p style="text-align:center;font-weight:700;color:var(--coral)">Special event! Rolling for it…</p><div class="dice" id="sRoll2"></div>');await wait(500);[sRoll]=await rollInto($('#sRoll2'),1,'#e8533a')}
- await wait(400);const {row,next}=resolve(c,G.st,G.dec,sum,sRoll);row.dice=dice;G.rows.push(row);G.last=row;G.st=next;G.phase=c.check?'check':'result';row.tries=0;save();renderSolo()}
+ let sRoll=null,tRoll=null;if(weatherOf(c,G.st.f||1,sum)==='X'){m.insertAdjacentHTML('beforeend','<p style="text-align:center;font-weight:700;color:var(--coral)">Special event! Rolling for it…</p><div class="dice" id="sRoll2"></div>');await wait(500);[sRoll]=await rollInto($('#sRoll2'),1,'#e8533a')}
+ await wait(400);if(isTaxDay(c,G.st.day)){m.insertAdjacentHTML('beforeend','<p style="text-align:center;font-weight:700;color:#b07d12">Tax day! Rolling the tax die…</p><div class="dice" id="sRoll3"></div>');await wait(400);[tRoll]=await rollInto($('#sRoll3'),1,'#f0b43c')}
+ const {row,next}=resolve(c,G.st,G.dec,sum,sRoll,tRoll);row.dice=dice;G.rows.push(row);G.last=row;G.st=next;G.phase=c.check?'check':'result';row.tries=0;save();renderSolo()}
 function renderCheck(m,head){const G=S.solo,c=G.cfg,r=G.last,ev=r.ev&&EVENTS.find(e=>e.id===r.ev);const sum=r.dice.reduce((a,b)=>a+b,0);
  $('#sStrip').innerHTML=stripSVG(r.w,{shore:r.shore,bay:r.bay,sea:r.sea});
  const facts=[['Bank at start of day',money(r.startCash)]];if(r.cost)facts.push([`Bought ${r.buy} pot${r.buy>1?'s':''}`,'−'+money(r.cost)]);if(r.fuel)facts.push(['Fuel','−'+money(r.fuel)]);if(r.ticket)facts.push(['Lottery ticket','−'+money(r.ticket)]);
@@ -5965,9 +5986,10 @@ function renderCheck(m,head){const G=S.solo,c=G.cfg,r=G.last,ev=r.ev&&EVENTS.fin
  const bayR=calm?c.r.bayC:(r.w==='S'||(ev&&ev.id==='gale'))?c.r.bayS:0,seaR=calm?c.r.seaC:r.w==='S'?c.r.seaS:0;
  const shoreTxt=`${r.shore} × £0`+(ev&&ev.id==='thief'&&r.shore?' (stolen!)':'');
  const bayTxt=ev&&ev.id==='severe'?`${r.bay} (all destroyed)`:ev&&ev.id==='gale'?`${r.bay}: half destroyed, the rest × ${money(bayR)}`:`${r.bay} × ${money(bayR)} each${dbl}`;
- const seaTxt=ev&&(ev.id==='severe'||ev.id==='gale')?`${r.sea} (all destroyed)`:`${r.sea} × ${money(seaR)} each${dbl}`+(r.w==='S'&&c.sink&&r.sea?' (and they sink)':'');
+ const seaTxt=ev&&(ev.id==='severe'||ev.id==='gale')?`${r.sea} (all destroyed)`:`${r.sea} × ${money(seaR)} each${dbl}`+(r.w==='S'&&r.sea?(c.sink?' (and they all sink)':' (and half, rounded down, are destroyed)'):'');
  facts.push(['Pots on the shore',shoreTxt],['Pots in the bay',bayTxt],['Pots at sea',seaTxt]);
  if(ev&&ev.id==='raid')facts.push(['Bank raid','bank emptied before the catch']);
+ if(r.taxRoll)facts.push([`Tax day: the tax die shows ${r.taxRoll}`,`pay £${r.taxRoll} for every pot you own at the end of today`]);
  if(r.lotto!=null)facts.push([`Lottery number (prize ${money(c.lottoPrize)} if it matches the roll)`,String(r.lotto)]);
  if(c.interest>0&&wd(r.day,c)===4)facts.push(['Friday interest',`+${c.interest}% (round down)`]);
  const rules=explain(c,r);
@@ -5984,7 +6006,7 @@ function renderCheck(m,head){const G=S.solo,c=G.cfg,r=G.last,ev=r.ev&&EVENTS.fin
   $('#ansMsg').innerHTML=`<div class="note bad">Not quite — ${money(v)} isn't right.${r.tries===1&&c.bonus?' No bonus this time, but have another go.':' Have another go.'} ${r.tries>=2?'<button class="btn" id="ansShow" style="margin-left:6px">Show me the working</button>':''}</div>`;
   if($('#ansShow'))$('#ansShow').onclick=()=>{G.phase='result';save();renderSolo()};inp.select()}}
 function renderResult(m,head){const G=S.solo,c=G.cfg,r=G.last,ev=r.ev&&EVENTS.find(e=>e.id===r.ev);
- $('#sStrip').innerHTML=stripSVG(r.w,{shore:r.shore-(r.ev==='thief'?r.lost:0),bay:r.ev==='severe'?0:r.ev==='gale'?r.bay-Math.floor(r.bay/2):r.bay,sea:(r.ev==='gale'||r.ev==='severe'||(r.w==='S'&&c.sink))?0:r.sea});
+ $('#sStrip').innerHTML=stripSVG(r.w,{shore:r.shore-(r.ev==='thief'?r.lost:0),bay:r.ev==='severe'?0:r.ev==='gale'?r.bay-Math.floor(r.bay/2):r.bay,sea:(r.ev==='gale'||r.ev==='severe')?0:r.w==='S'?r.sea-(c.sink?r.sea:Math.floor(r.sea/2)):r.sea});
  const sum=r.dice.reduce((a,b)=>a+b,0),lines=[];
  lines.push([`Bank at start of day`,money(r.startCash)]);if(r.cost)lines.push([`Bought ${r.buy} pot${r.buy>1?'s':''}`,'−'+money(r.cost)]);if(r.fuel)lines.push(['Fuel','−'+money(r.fuel)]);
  if(r.stolen)lines.push(['Bank raid','−'+money(r.stolen)]);
@@ -5994,6 +6016,7 @@ function renderResult(m,head){const G=S.solo,c=G.cfg,r=G.last,ev=r.ev&&EVENTS.fi
  if(r.ticket)lines.push(['Lottery ticket','−'+money(r.ticket)]);
  if(r.lotto!=null)lines.push([`Lottery: you picked ${r.lotto}, the roll was ${sum}`,r.prize?'+'+money(r.prize):'£0']);
  if(r.int)lines.push([`Friday interest ${c.interest}%`,'+'+money(r.int)]);
+ if(r.taxDue!=null)lines.push([`Tax: ${r.taxRoll} × ${r.endPots} pots = ${money(r.taxDue)}${r.tax<r.taxDue?' (you paid all you had)':''}`,'−'+money(r.tax)]);
  if(c.check)lines.push(r.bonus?['Right first time: bonus','+'+money(r.bonus)]:r.right?[`Right on try ${r.tries}`,'✓']:['Your first answer',r.answer!=null?money(r.answer):'—']);
  lines.push(['Bank at end of day',money(r.endCash)]);
  m.innerHTML=head+`<div class="dice" style="margin-top:12px">${r.dice.map(v=>dieSVG(v,'small')).join('')}${r.sRoll?dieSVG(r.sRoll,'small','#e8533a'):''}</div>
@@ -6021,8 +6044,8 @@ let ro=null;function drawChart(){const s=$('#sChart');if(!s)return;const G=S.sol
  ${pts.map((p,i)=>Wd<520&&i%2?'':`<text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".6">${i===0?'Start':i}</text>`).join('')}${line('worth','#1f8a8a')}${line('cash','#e8533a')}</svg>`};
  if(ro)ro.disconnect();ro=new ResizeObserver(draw);ro.observe(s);draw()}
 function renderSoloLog(){const G=S.solo,c=G.cfg;const rows=G.phase==='check'?G.rows.slice(0,-1):G.rows;if(!rows.length){$('#sLog').innerHTML='<div class="empty">Each day will be written here once you set sail.</div>';return}
- $('#sLog').innerHTML=`<table><tr><th>Day</th>${c.forecast?'<th>Forecast</th>':''}<th>Start bank</th><th>Start pots</th><th>Bought</th><th>Cost</th>${c.fuel?'<th>Fuel</th>':''}<th>Shore</th><th>Bay</th><th>Sea</th><th>Roll</th><th>Weather</th><th>Lost</th><th>Bay £</th><th>Sea £</th>${c.interest?'<th>Interest</th>':''}${c.lotto?'<th>Lottery</th>':''}${c.check?'<th>Bonus</th>':''}<th>End bank</th><th>End pots</th></tr>`+
- rows.map((r,i)=>`<tr><td>${i+1}. ${dayName(i,c).slice(0,3)}</td>${c.forecast?`<td>${r.f}</td>`:''}<td>${money(r.startCash)}</td><td>${r.startPots}</td><td>${r.buy||''}</td><td>${r.cost?money(r.cost):''}</td>${c.fuel?`<td>${r.fuel?money(r.fuel):''}</td>`:''}<td>${r.shore}</td><td>${r.bay}</td><td>${r.sea}</td><td>${r.dice.reduce((a,b)=>a+b,0)}${r.sRoll?' / '+r.sRoll:''}</td><td><span class="tag ${r.w}">${r.ev?EVENTS.find(e=>e.id===r.ev).n:W[r.w]}</span></td><td>${r.lost||''}</td><td>${money(r.eb)}</td><td>${money(r.es)}</td>${c.interest?`<td>${r.int?money(r.int):''}</td>`:''}${c.lotto?`<td>${r.lotto!=null?r.lotto+(r.prize?' ✓ +'+money(r.prize):''):''}</td>`:''}${c.check?`<td>${r.bonus?'✓ '+money(r.bonus):r.right===false?'✗':''}</td>`:''}<td><b>${money(r.endCash)}</b></td><td>${r.endPots}</td></tr>`).join('')+'</table>'}
+ $('#sLog').innerHTML=`<table><tr><th>Day</th>${c.forecast?'<th>Forecast</th>':''}<th>Start bank</th><th>Start pots</th><th>Bought</th><th>Cost</th>${c.fuel?'<th>Fuel</th>':''}<th>Shore</th><th>Bay</th><th>Sea</th><th>Roll</th><th>Weather</th><th>Lost</th><th>Bay £</th><th>Sea £</th>${c.interest?'<th>Interest</th>':''}${c.lotto?'<th>Lottery</th>':''}${c.tax?'<th>Tax</th>':''}${c.check?'<th>Bonus</th>':''}<th>End bank</th><th>End pots</th></tr>`+
+ rows.map((r,i)=>`<tr><td>${i+1}. ${dayName(i,c).slice(0,3)}</td>${c.forecast?`<td>${r.f}</td>`:''}<td>${money(r.startCash)}</td><td>${r.startPots}</td><td>${r.buy||''}</td><td>${r.cost?money(r.cost):''}</td>${c.fuel?`<td>${r.fuel?money(r.fuel):''}</td>`:''}<td>${r.shore}</td><td>${r.bay}</td><td>${r.sea}</td><td>${r.dice.reduce((a,b)=>a+b,0)}${r.sRoll?' / '+r.sRoll:''}</td><td><span class="tag ${r.w}">${r.ev?EVENTS.find(e=>e.id===r.ev).n:W[r.w]}</span></td><td>${r.lost||''}</td><td>${money(r.eb)}</td><td>${money(r.es)}</td>${c.interest?`<td>${r.int?money(r.int):''}</td>`:''}${c.lotto?`<td>${r.lotto!=null?r.lotto+(r.prize?' ✓ +'+money(r.prize):''):''}</td>`:''}${c.tax?`<td>${r.taxDue!=null?money(r.tax):''}</td>`:''}${c.check?`<td>${r.bonus?'✓ '+money(r.bonus):r.right===false?'✗':''}</td>`:''}<td><b>${money(r.endCash)}</b></td><td>${r.endPots}</td></tr>`).join('')+'</table>'}
 $('#sRestart').onclick=async()=>{if(S.solo&&S.solo.rows.length&&S.solo.phase!=='end'&&!await ask('Start again?','Your current game will be lost.','Start again'))return;newSolo();renderSolo()};
 
 /* ================= PRINT (PDF + preview) ================= */
@@ -6036,6 +6059,7 @@ function sheetCols(c){const g=[];const add=(grp,h,w,k)=>g.push({grp,h,w,k});
  add('Place pots','Shore',13);add('Place pots','Bay',13);add('Place pots','Sea',13);
  add('Weather','Roll',13);add('Weather','Calm/Stormy/Event',27);
  add('Pots','Lost',12);add('Money earned','Bay £',14);add('Money earned','Sea £',14);if(c.interest)add('Money earned','Interest £',15);
+ if(c.tax)add('Tax','Tax £',12,'tax');
  if(c.lotto){add('Lottery','Pick',11,'lot');if(c.lottoCost)add('Lottery','Ticket £',13,'lot');add('Lottery','Won £',13,'lot')}
  add('End of day','Bank £',17);add('End of day','Pots',12);
  const tw=g.reduce((a,b)=>a+b.w,0),sc=277/tw;g.forEach(x=>x.w*=sc);return g}
@@ -6056,7 +6080,7 @@ function drawSheet(A,c,o){const M=10;
  const y0=top+gh+hh;
  const cx=[];{let q=M;cols.forEach(cl=>{cx.push(q);q+=cl.w})}
  for(let r=0;r<rows;r++){const yy=y0+r*rh;if(c.weekends?wd(r,c)>=5:wd(r,c)===4)A.rect(M,yy,277,rh,{fill:'#f3f7f6'});
-  if(c.lotto&&!isLotto(c,r))cols.forEach((cl,k)=>{if(cl.k==='lot')A.rect(cx[k],yy,cl.w,rh,{fill:'#d9e0df'})});
+  cols.forEach((cl,k)=>{if((cl.k==='lot'&&!isLotto(c,r))||(cl.k==='tax'&&!isTaxDay(c,r)))A.rect(cx[k],yy,cl.w,rh,{fill:'#d9e0df'})});
   A.text(`${r+1}  ${dayName(r,c)}`,M+1.5,yy+rh/2+1.2,{size:7.4,color:K.ink});
   if(r===0&&o.prefill){const sb=cols.findIndex(q=>q.k==='sb');let xx=M+cols.slice(0,sb).reduce((a,b)=>a+b.w,0);A.text(money(c.startCash),xx+cols[sb].w/2,yy+rh/2+1.3,{size:8,bold:true,align:'center',color:K.sea});A.text(String(c.startPots),xx+cols[sb].w+cols[sb+1].w/2,yy+rh/2+1.3,{size:8,bold:true,align:'center',color:K.sea})}
   A.line(M,yy+rh,M+277,yy+rh,{color:K.line,lw:.2})}
@@ -6065,9 +6089,9 @@ function drawSheet(A,c,o){const M=10;
  /* reference blocks */
  const by=y0+rows*rh+5;
  A.text('Money made and lost (£ per pot)',M,by+3,{size:8.5,bold:true,color:K.sea});
- const rt=[['','Calm','Stormy'],['Shore','£0','£0'],['Bay',money(c.r.bayC),money(c.r.bayS)],['Sea',money(c.r.seaC),money(c.r.seaS)+(c.sink?' + sinks':'')]];
+ const rt=[['','Calm','Stormy'],['Shore','£0','£0'],['Bay',money(c.r.bayC),money(c.r.bayS)],['Sea',money(c.r.seaC),money(c.r.seaS)+(c.sink?' + sinks':' + lose half')]];
  rt.forEach((rw,ri)=>{rw.forEach((v,ci)=>A.text(v,M+[0,16,32][ci],by+8.5+ri*4.6,{size:7.6,bold:ri===0||ci===0,color:K.ink}))});
- const extras=[c.fuel?`Fuel ${money(c.fuel)} on days pots go out.`:'',c.interest?`Fridays: +${c.interest}% interest.`:'',c.bayCap?`Bay holds ${c.bayCap} pots.`:'',c.maxPots?`Own at most ${c.maxPots} pots.`:'',c.lotto?`Lottery (${ldText(c)}): pick ${LO(c)}-${HI(c)}; match the roll to win ${money(c.lottoPrize)}${c.lottoCost?`, ticket ${money(c.lottoCost)}`:''}.`:''].filter(Boolean);
+ const extras=[c.fuel?`Fuel ${money(c.fuel)} on days pots go out.`:'',c.interest?`Fridays: +${c.interest}% interest.`:'',c.bayCap?`Bay holds ${c.bayCap} pots.`:'',c.maxPots?`Own at most ${c.maxPots} pots.`:'',c.tax?`Tax at the end of day ${taxDay(c)+1}: roll a die, pay that x pots owned.`:'',c.lotto?`Lottery (${ldText(c)}): pick ${LO(c)}-${HI(c)}; match the roll to win ${money(c.lottoPrize)}${c.lottoCost?`, ticket ${money(c.lottoCost)}`:''}.`:''].filter(Boolean);
  if(!anyEv(c)&&extras.length){const ex=M+150;A.text('Extra rules',ex,by+3,{size:8.5,bold:true,color:K.sea});let yy=by+8.5;extras.forEach(t=>{wrapT(A,t,287-ex,7.4,false).forEach(l=>{A.text(l,ex,yy,{size:7.4,color:K.ink});yy+=3.6});yy+=1})}
  else{let yy=by+27;extras.forEach(t=>wrapT(A,t,64,7,false).forEach(l=>{A.text(l,M,yy,{size:7,color:K.mute});yy+=3.2}))}
  const wx=M+70;A.text(`Weather chart (${c.dice===2?'two dice added':'one die'})`,wx,by+3,{size:8.5,bold:true,color:K.sea});
@@ -6080,7 +6104,7 @@ function drawRules(A,c){const M=14;let y=22;A.text('Lobster Pots — how to play
  yl+=3;A.text('Ideas to add or take away',M,yl,{size:11.5,bold:true,color:K.sea});yl+=6;
  ['Predict: before each roll, write the probability of calm weather.','Expected value: the average £ a pot earns in the bay and at sea.','Compare one die with two dice: which forecast is riskiest?'].forEach(t=>{A.text('•  '+t,M,yl,{size:9.5});yl+=5});
  const x2=156;let yr=y;A.text('Money made and lost (£ per pot)',x2,yr,{size:11.5,bold:true,color:K.sea});yr+=6;
- [['','Calm','Stormy'],['Shore','£0','£0'],['Bay',money(c.r.bayC),money(c.r.bayS)],['Sea',money(c.r.seaC),money(c.r.seaS)+(c.sink?' and the pot sinks':'')]].forEach((rw,ri)=>{rw.forEach((v,ci)=>A.text(v,x2+[0,24,48][ci],yr,{size:10,bold:ri===0||ci===0}));yr+=5});
+ [['','Calm','Stormy'],['Shore','£0','£0'],['Bay',money(c.r.bayC),money(c.r.bayS)],['Sea',money(c.r.seaC),money(c.r.seaS)+(c.sink?' and the pot sinks':' and half are lost')]].forEach((rw,ri)=>{rw.forEach((v,ci)=>A.text(v,x2+[0,24,48][ci],yr,{size:10,bold:ri===0||ci===0}));yr+=5});
  yr+=4;A.text(`Weather chart (${c.dice===2?'two dice added':'one die'})`,x2,yr,{size:11.5,bold:true,color:K.sea});yr+=6;const ev=anyEv(c);
  [c.forecast?'Forecast':'','Calm','Stormy',...(ev?['Event']:[])].forEach((h,k)=>A.text(h,x2+k*24,yr,{size:9.5,bold:true}));yr+=5;
  (c.forecast?[1,2,3,4,5,6]:[1]).forEach(f=>{const r=ranges(c,f);[c.forecast?String(f):'Any day',r.C,r.S,...(ev?[r.X]:[])].forEach((v,k)=>A.text(v,x2+k*24,yr,{size:9.5,bold:k===0}));yr+=4.8});
